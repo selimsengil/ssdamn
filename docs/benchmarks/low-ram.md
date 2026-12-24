@@ -94,7 +94,7 @@ Smaller experts mean more of them in memory, so the pack matters as much as the 
 | Mean | 1.49 | 1.11 | 1.01 |
 | Fastest, slowest | 1.01, 2.18 | 0.60, 2.37 | 0.50, 2.42 |
 
-**Not measured:** KLD, power draw, several requests at once, pictures.
+**Not measured:** KLD, power draw, pictures.
 
 **Long context**, `--low-ram`, context 524,288. A made-up diary with three codes hidden near its start, middle and end:
 

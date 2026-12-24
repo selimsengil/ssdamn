@@ -21,8 +21,8 @@ RAM. Everything else is Basalt's work: the engine, the kernels, the server, the 
 | &nbsp;&nbsp;16K tokens | 1,066 | about 2,700 |
 | Questions with one right answer, of 20 | 19 | 19 |
 
-Without the direct path, which needs root, writing is 53.2. A text of 302,574 tokens is read in 100 seconds. Not measured: KLD against the full
-model, power draw, and several requests at once.
+Without the direct path, which needs root, writing is 53.2. A text of 302,574 tokens is read in 100 seconds. [Several requests at once](docs/low-ram.md#several-requests-at-once)
+share the speed, they do not add to it. Not measured: KLD against the full model and power draw.
 
 Same PC, same pack, same RAM for experts, the same prompts. Writing is the mean of three runs in alternating order, reading comes from fewer runs. How it was measured, every run and the raw files:
 [benchmarks](docs/benchmarks/low-ram.md).

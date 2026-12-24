@@ -32,6 +32,38 @@ it says `warning: file experts go through RAM:` with the reason, and the engine 
 
 `tools/low-ram.sh PACK.basalt` does both steps and can be run again after a restart.
 
+## Several requests at once
+
+One request runs at a time by default and the others wait. `--max-running 3` runs up to three together. It does not make the PC faster:
+other conversations need other experts, so there is more to fetch. It takes the waiting away. A lone chat keeps its speed.
+
+| Started with | One chat | Chats together, total | Each of them | Three answers of 250 tokens, sent at once |
+|---|---:|---:|---:|---|
+| the default | 55.1 | - | - | 15.2 s; the last one starts after 11.0 s |
+| `--max-running 2` | 56.1 | 47.3 (two) | 23.7 | 14.8 s; the last one starts after 8.8 s |
+| `--max-running 3` | 54.5 | 43.4 (three) | 14.5 | 16.0 s; all start within 0.3 s |
+
+Tokens per second, a short test of one run each on the [measured PC](benchmarks/low-ram.md); differences of a few tok/s are noise. The middle row
+is from just before the engine set the extra card memory aside.
+
+Use the default for one person's chat, and 2 or 3 for agents that should not wait for each other. Each further request sets 192 MiB of the
+card aside. Agents that take turns also want `--conversation-cache-mib 1024`: it keeps their conversations in RAM (about 1 MiB per
+1,000 tokens), where a dropped one is read again from the start.
+
+Both can live in one [config file](configuration/models.md), as two names of the same pack. The request's `model` picks one, and changing over
+reloads the engine:
+
+```json
+{
+  "version": 2,
+  "engine": { "low-ram": true, "resident-budget-gib": 50, "drive-map": "pack.map" },
+  "models": [
+    { "alias": "deepseek", "model": "PACK.basalt" },
+    { "alias": "deepseek-agents", "model": "PACK.basalt", "max-running": 3, "conversation-cache-mib": 1024 }
+  ]
+}
+```
+
 ## Convert a pack
 
 [ISTA-DASLab's GSQ-RCO IQ2_XXS](https://huggingface.co/ISTA-DASLab/DeepSeek-V4.1-Flash-1214-GSQ-RCO-GGUF) has the experts of the
