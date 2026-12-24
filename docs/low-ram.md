@@ -102,7 +102,7 @@ If you have such a card, a report is very welcome, working or not: [contributing
 ## How it works
 
 A decode window of DeepSeek-V4.1-Flash asks for 6 of 384 experts per token in each of 40 layers. On a 16 GB card with 64 GB of RAM the
-card holds 20 per layer, RAM about 155, and the drives the rest. Basalt lets the CPU compute what the card does not hold, and
+card holds about 20 per layer, RAM about 155, and the drives the rest. Basalt lets the CPU compute what the card does not hold, and
 reads the drives through RAM. `--low-ram` changes this:
 
 - **Late experts run on the card.** An expert the drives still bring gets a place on the card, and its pieces go there as they
