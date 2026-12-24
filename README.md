@@ -150,7 +150,7 @@ Problems with `--low-ram` or the direct path belong here, not in Basalt's issues
 - What Basalt builds on: [Strata](https://github.com/Niko1221/Strata), [Infernix](https://github.com/Wallawalla47/Infernix),
   [ggml and llama.cpp](https://github.com/ggml-org/llama.cpp), [NInfer](https://github.com/Neroued/ninfer) and others, in [THIRD_PARTY_LICENSES](THIRD_PARTY_LICENSES).
 - [DeepSeek](https://huggingface.co/deepseek-ai) and [Mistral](https://huggingface.co/mistralai) for the models, and [ISTA-DASLab](https://huggingface.co/ISTA-DASLab) for the GSQ-RCO quantization.
-- The low-RAM work was designed, written and measured with [Claude Code](https://claude.com/claude-code).
+- The low-RAM work was built with the help of [Claude Code](https://claude.com/claude-code).
 
 SSDamn is an independent project. It is not affiliated with or endorsed by Basalt, DeepSeek, Mistral, ISTA-DASLab or NVIDIA.
 
