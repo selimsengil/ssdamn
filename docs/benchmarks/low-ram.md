@@ -13,7 +13,9 @@ What [`--low-ram`](../low-ram.md) and `--drive-map` bring on a PC whose memory h
 | Reading a 16K prompt | 1,066 | about 2,700 | the same |
 
 Writing: mean of 3 runs per engine. Reading: see [below](#reading-prompts). "Basalt" is the unmodified commit `cf65943e9`, 24 commits before 0.11.0.
-SSDamn was built on that commit when these runs were made; it has since moved to `bd6cf5ce6` (0.11.0 and later).
+SSDamn was built on that commit when these runs were made; it has since moved to `bd6cf5ce6` (0.11.0 and later). It also keeps
+more of the card free for long chats now: 19 experts per layer there instead of 20. One later run of the released code: conversation 48.4, essay 49.8,
+JSON 68.4 (average 55.5), 2K prompt 696, 16K prompt 2,688 tok/s.
 The average of the three texts varies by at most 0.5 tok/s (standard deviation) between runs of one engine.
 
 ## Every run
