@@ -82,7 +82,7 @@ You need an RTX 50 series card (NVIDIA Blackwell; [RTX 40 and 30 series](docs/lo
 drive with room for the pack. The direct path also needs the Vulkan headers when you build, the kernel headers and `setfacl`.
 
 ```sh
-git clone @@REPO@@
+git clone https://github.com/selimsengil/ssdamn
 cd ssdamn
 cmake --preset release -DBASALT_MODELS="deepseek41;mistral5"
 cmake --build --preset release
