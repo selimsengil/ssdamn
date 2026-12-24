@@ -32,6 +32,25 @@ it says `warning: file experts go through RAM:` with the reason, and the engine 
 
 `tools/low-ram.sh PACK.basalt` does both steps and can be run again after a restart.
 
+## Convert a pack
+
+[ISTA-DASLab's GSQ-RCO IQ2_XXS](https://huggingface.co/ISTA-DASLab/DeepSeek-V4.1-Flash-1214-GSQ-RCO-GGUF) has the experts of the
+[measured](benchmarks/low-ram.md#the-pack) pack. Download its five `IQ2_XXS` shards, the Engram file and the BF16 projector, and
+[Unsloth's Q8_0 drafter](https://huggingface.co/unsloth/DeepSeek-V4.1-Flash-1214-GGUF) (the MXFP4 drafter beside the shards is
+refused), about 258 GB together. Then, in one folder:
+
+```sh
+N=DeepSeek-V4.1-Flash-1214; S=$N-GSQ-RCO-IQ2_XXS
+python3 PATH_TO_SSDAMN/tools/convert/convert.py \
+    --gguf $S-00001-of-00005.gguf --gguf $S-00002-of-00005.gguf --gguf $S-00003-of-00005.gguf \
+    --gguf $S-00004-of-00005.gguf --gguf $S-00005-of-00005.gguf --gguf $N-Engram-IQ4_NL.gguf \
+    --dspark dspark-$N-Q8_0.gguf --mmproj mmproj-$N-BF16.gguf --out $S.basalt
+```
+
+The pack is about 259 GB, written beside the downloads; those can go afterwards. It needs the Python packages of `pyproject.toml`
+(`uv sync`). The command was checked with `--dry-run`, which lays the whole pack out; a pack made this way has not been run here.
+It differs from the measured one in the Engram table: IQ4_NL instead of MXFP8.
+
 ## What the direct path needs
 
 - Linux with io_uring reads into a dma-buf, and the headers of the running kernel. Tested on 7.4 only.

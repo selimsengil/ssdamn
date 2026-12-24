@@ -58,9 +58,10 @@ cmake --preset release -DBASALT_MODELS=deepseek41
 cmake --build --preset release
 ```
 
-Get a DeepSeek-V4.1-Flash pack. The one measured here is a conversion of my own and is not published
-([how it was made](docs/benchmarks/low-ram.md#the-pack)); Basalt's
-[ready packs](docs/models/deepseek41.md#pack) load the same way. A pack with smaller experts is faster here, because more of them fit in RAM.
+Get a DeepSeek-V4.1-Flash pack. The one measured here is not published, but one command converts
+[ISTA-DASLab's GGUF](https://huggingface.co/ISTA-DASLab/DeepSeek-V4.1-Flash-1214-GSQ-RCO-GGUF) into a pack with the same experts:
+[convert a pack](docs/low-ram.md#convert-a-pack). Basalt's [ready packs](docs/models/deepseek41.md#pack) load too. A pack with smaller experts is faster
+here, because more of them fit in RAM.
 
 ```sh
 tools/low-ram.sh PACK.basalt --max-context 65536

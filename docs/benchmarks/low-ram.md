@@ -64,7 +64,7 @@ One slower drive will do worse: about 8 to 10% of the experts a window asks for 
 
 DeepSeek-V4.1-Flash-1214 with the experts and trunk of [ISTA-DASLab's GSQ-RCO IQ2_XXS GGUF](https://huggingface.co/ISTA-DASLab/DeepSeek-V4.1-Flash-1214-GSQ-RCO-GGUF), 123 GiB of experts. The drafter, the vision tower and the
 MXFP8 Engram table are those of an existing DeepSeek-V4.1-Flash-1214 `.basalt` pack, copied with `tools/convert/convert.py --gguf ... --sections-from`. All
-1,043 tensors were compared with the sources (`--verify`). The pack is not published.
+1,043 tensors were compared with the sources (`--verify`). The pack is not published; [this command](../low-ram.md#convert-a-pack) makes one with the same experts.
 
 Smaller experts mean more of them in memory, so the pack matters as much as the engine. They also cost quality: on the earlier 1017 checkpoint Basalt
 [measured](../precision/deepseek41.md#against-the-bf16-reference) a mean KLD of 0.43 for GSQ-RCO IQ2_XXS against 0.24 for UD-IQ2_XXS. This 1214 pack was not scored.
