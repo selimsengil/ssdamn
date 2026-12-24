@@ -109,7 +109,7 @@ Problems with `--low-ram` or the direct path belong here, not in Basalt's issues
 ## Credits
 
 - [Basalt](https://github.com/jesdga95/basalt) (MIT), by Jesús Gulfo and [its contributors](https://github.com/jesdga95/basalt/graphs/contributors). The git history here is theirs up to
-  commit [`cf65943e9`](https://github.com/jesdga95/basalt/commit/cf65943e9). If SSDamn is useful to you, please
+  commit [`bd6cf5ce6`](https://github.com/jesdga95/basalt/commit/bd6cf5ce6) (0.11.0 and later). If SSDamn is useful to you, please
   [support Basalt](https://github.com/sponsors/jesdga95).
 - What Basalt builds on: [Strata](https://github.com/Niko1221/Strata), [Infernix](https://github.com/Wallawalla47/Infernix),
   [ggml and llama.cpp](https://github.com/ggml-org/llama.cpp), [NInfer](https://github.com/Neroued/ninfer) and others, in [THIRD_PARTY_LICENSES](THIRD_PARTY_LICENSES).
