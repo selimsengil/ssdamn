@@ -343,7 +343,9 @@ bool pin_reaches_cma(uint64_t bytes) {
 namespace {
 constexpr uint64_t kNvmlHeadroom = 512ull << 20;
 constexpr uint64_t kNvmlPinRatio = 24;
-constexpr uint64_t kNvmlPinRatioAlone = 40;   // one card held 41 GiB with 1.2 GiB free above the headroom
+// One card: its page tables for host memory take 1/512 of it at most (4 KiB pages; 41 GiB took 56 MiB here, and copied at full
+// speed with 250 MiB free). Half of that is assumed, so a desktop on the card does not cost the tier its pins. A refused span stays pageable.
+constexpr uint64_t kNvmlPinRatioAlone = 256;
 
 uint64_t host_vmm_cap(uint64_t budget, bool shared) {
     const uint64_t total_ram = platform::total_physical_memory();
