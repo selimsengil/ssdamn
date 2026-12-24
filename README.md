@@ -8,17 +8,23 @@ SSD, and SSDamn keeps the card, the RAM, the CPU and the drives busy at the same
 It is [Basalt](https://github.com/jesdga95/basalt) by Jesús Gulfo and its contributors, with a new decode path for PCs that run out of
 RAM. Everything else is Basalt's work: the engine, the kernels, the server, the console and the pack format.
 
-<p align="center"><img src="assets/speed.svg" width="720" alt="Tokens per second while writing: Basalt 28, SSDamn with --low-ram 53, with --low-ram --drive-map 57"></p>
+<p align="center"><img src="assets/speed.svg" width="720" alt="Tokens per second. Writing: Basalt 28, SSDamn 57. Reading a 16K prompt: Basalt 1,066, SSDamn about 2,700"></p>
 
-| tokens per second | Basalt | SSDamn `--low-ram` | SSDamn `--low-ram --drive-map` |
-|---|---:|---:|---:|
-| Conversation | 22.7 | 45.4 | 48.0 |
-| Essay | 24.7 | 47.8 | 52.0 |
-| JSON output | 35.9 | 66.3 | 70.0 |
-| **Average of the three** | **27.7** | **53.2** | **56.6** |
-| Reading a 16K prompt | 1,066 | 1,079 | 1,094 |
+| | Basalt | SSDamn |
+|---|---:|---:|
+| **Writing**, tokens per second, average of three texts | **27.7** | **56.6** |
+| &nbsp;&nbsp;Conversation | 22.7 | 48.0 |
+| &nbsp;&nbsp;Essay | 24.7 | 52.0 |
+| &nbsp;&nbsp;JSON output | 35.9 | 70.0 |
+| **Reading** a prompt of 512 tokens, tokens per second | 92 | 235 |
+| &nbsp;&nbsp;2K tokens | 269 | 715 |
+| &nbsp;&nbsp;16K tokens | 1,066 | about 2,700 |
+| Questions with one right answer, of 20 | 19 | 19 |
 
-Same PC, same pack, same RAM for experts, the same three prompts, in alternating order. How it was measured, every run and the raw files:
+Without the direct path, which needs root, writing is 53.2. A text of 302,574 tokens is read in 100 seconds. Not measured: KLD against the full
+model, power draw, and several requests at once.
+
+Same PC, same pack, same RAM for experts, the same prompts. Writing is the mean of three runs in alternating order, reading comes from fewer runs. How it was measured, every run and the raw files:
 [benchmarks](docs/benchmarks/low-ram.md).
 
 **The PC:** RTX 5070 Ti 16 GB (300 W, PCIe 5.0 x16), Ryzen 7 7800X3D, 64 GB DDR5, two PCIe 5.0 NVMe drives striped, Linux.
@@ -32,6 +38,8 @@ Same PC, same pack, same RAM for experts, the same three prompts, in alternating
 
 - **`--low-ram`**: experts from the SSD run on the card as they land, the PCIe bus and the CPU share those in RAM, and the next layer's likely experts
   cross the bus before they are asked for. No setup.
+- **Prompts read two and a half times as fast**: the drives and the bus fetch the next layer's likely experts while the card computes this one. Part of
+  `--low-ram`.
 - **`--drive-map`** (Linux): the NVMe drives write experts **straight into the memory of a GeForce card**, past RAM, with io_uring, a Vulkan
   window onto the card and a 100-line kernel module.
 - **A drafter that follows the text**: the speculative drafter swaps its experts for the ones the text needs.

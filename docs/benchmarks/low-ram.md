@@ -8,14 +8,16 @@ What [`--low-ram`](../low-ram.md) and `--drive-map` bring on a PC whose memory h
 | Essay | 24.7 | 47.8 | 52.0 |
 | JSON output | 35.9 | 66.3 | 70.0 |
 | **Average of the three** | **27.7** | **53.2** | **56.6** |
-| Reading a 16K prompt | 1,066 | 1,079 | 1,094 |
+| Reading a 512-token prompt | 92 | 235 | the same |
+| Reading a 2K prompt | 269 | 715 | the same |
+| Reading a 16K prompt | 1,066 | about 2,700 | the same |
 
-Tokens per second, mean of 3 runs per engine. "Basalt" is the unmodified commit SSDamn starts from, `cf65943e9` (0.10.0 and later).
+Writing: mean of 3 runs per engine. Reading: see [below](#reading-prompts). "Basalt" is the unmodified commit SSDamn starts from, `cf65943e9` (0.10.0 and later).
 The average of the three texts varies by at most 0.5 tok/s (standard deviation) between runs of one engine.
 
 ## Every run
 
-In the order they ran. The files are `basalt-bench`'s own JSON, with folder names shortened.
+In the order they ran, before SSDamn read prompts faster: the 16K column shows the old way for all three. The way it writes has not changed since. The files are `basalt-bench`'s own JSON, with folder names shortened.
 
 | Run | Engine | Conversation | Essay | JSON | Average | 16K prompt | Tokens per pass (conv, essay, JSON) |
 |---:|---|---:|---:|---:|---:|---:|---|
@@ -31,6 +33,19 @@ In the order they ran. The files are `basalt-bench`'s own JSON, with folder name
 
 Tokens per pass is the luck and skill of the drafter: higher means more tokens per step. The prompts, the seed and the settings are the same for all, but
 the text a run writes is not, because placement changes rounding. This is why single runs differ, and why the table shows means.
+
+## Reading prompts
+
+`--low-ram` reads prompts its own way since commit "`--low-ram` reads prompts faster"; `--drive-map` changes nothing there. These numbers come from fewer runs
+than the writing speeds.
+
+| Prompt | Basalt | SSDamn | Where from |
+|---:|---:|---:|---|
+| 512 tokens | 92 | 235 | `basalt-bench -p 512`, one run each |
+| 2K tokens | 269 | 715 | `basalt-bench -p 2048`, one run each |
+| 16K tokens | 1,066 | about 2,700 | Basalt: runs 1, 6 and 7. SSDamn: 2,683 to 2,706 in three reads of 15,000 and 15,431 tokens through the engine's own protocol |
+
+Basalt's short prompts are in [this file](runs/10-basalt-prompts.json); SSDamn's run was stopped after them, before it wrote its own.
 
 ## The machine
 
@@ -69,14 +84,29 @@ Smaller experts mean more of them in memory, so the pack matters as much as the 
 | Plan a trip | 23.7 | 46.3 | 51.5 |
 | **All tokens over all time** | **22.1** | **45.6** | **52.7** |
 
-**Long context**, `--low-ram --drive-map`, context 524,288. A made-up diary with three codes hidden near its start, middle and end:
+**Time to the first token** of the same eight requests, in seconds, measured before prompts were read faster:
+
+| | Basalt | `--low-ram` | `--low-ram --drive-map` |
+|---|---:|---:|---:|
+| Mean | 1.49 | 1.11 | 1.01 |
+| Fastest, slowest | 1.01, 2.18 | 0.60, 2.37 | 0.50, 2.42 |
+
+**Not measured:** KLD, power draw, several requests at once, pictures.
+
+**Long context**, `--low-ram`, context 524,288. A made-up diary with three codes hidden near its start, middle and end:
 
 | Prompt | Reading | Writing after it | All three codes right |
 |---:|---:|---:|---|
-| 24,545 tokens | 1,572 tok/s | 46.9 tok/s | yes |
-| 302,574 tokens | 1,889 tok/s | 48.7 tok/s | yes |
+| 24,545 tokens | 2,636 tok/s | 38.5 tok/s | yes |
+| 302,574 tokens | 3,018 tok/s | 44.4 tok/s | yes |
+
+With `--drive-map`, in an earlier run, writing after the same two prompts was 46.9 and 48.7 tok/s.
 
 **The bytes.** After eight texts of 400 tokens, `--diag-check-experts` compared the 6,200 experts in RAM and the 800 on the card with the file: 0 differ.
+
+**Reading.** While prompts of 87, 999 and 3,999 tokens were read, each of the 19,575 experts the card used was compared with the file: 0 differ. After 12
+prompts of 87 to 15,431 tokens, Basalt's way of reading and the new one name the same likeliest next token. Its probability differs by rounding, in a few cases a
+little more than between two runs of the old way.
 
 **The answers.** 20 short questions with one right answer (arithmetic, logic, four Python functions that are run, Turkish, JSON, a tool call): 19 of 20 with
 Basalt, with `--low-ram` and with `--low-ram --drive-map`, and the same one wrong. This is a smoke test, not a quality score; no KLD was measured.
@@ -91,6 +121,6 @@ bin/basalt-bench --model PACK.basalt --seed 1 -t conv,struct,prose -p 16384 -o j
     --resident-budget-gib 50 --low-ram --drive-map pack.map
 ```
 
-Leave out `--drive-map`, or both flags, for the other two rows. `--engine PATH` runs another build of the engine with the same prompts.
+Leave out `--drive-map`, or both flags, for the other two columns. `--engine PATH` runs another build of the engine with the same prompts.
 
 These numbers cannot go into Basalt's community table: it takes runs with every expert in memory only.

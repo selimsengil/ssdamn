@@ -114,6 +114,9 @@ reads the drives through RAM. `--low-ram` changes this:
   afterwards, in the bus direction that is otherwise idle.
 - **The drafter follows the text** (with a map). The drafter keeps 32 of 128 experts per stage. They are replaced one at a time by those the
   text asks for. The main model verifies every draft, so this moves speed only.
+- **Prompts read faster.** A layer of a prompt needs most of its experts, and Basalt fetches those the file holds group by group while
+  the rest waits. Here the drives never stop: they read the layer's experts first, then those the next layer will probably want, named by the same
+  forecast. They cross the bus while the card computes attention, and wrong guesses are dropped.
 - **More RAM for experts.** A prompt's read ring takes two layers instead of five.
 
 ## Does it change the answers?
