@@ -92,7 +92,8 @@ What to expect:
 
 - These cards lack the small number formats of the RTX 50 series, so those steps run in ordinary arithmetic and take longer. Their bus is PCIe 4.0, half
   as fast, and `--low-ram` leans on the bus. Expect less than the numbers above.
-- **Packs with MXFP8 weights are refused** at the start, with a message. That includes the 1214 STQ packs. Packs with GGUF-type weights load.
+- **Packs with an MXFP8 trunk or MXFP8 experts are refused** at the start, with a message. That includes the 1214 STQ packs. Packs with GGUF-type weights load, and an
+  MXFP8 Engram table is fine.
 - One card only, and no other model. The tests are written for the RTX 50 build.
 - The direct path also needs the whole card memory mapped (above). Some RTX 30 cards need a newer VBIOS for that.
 
