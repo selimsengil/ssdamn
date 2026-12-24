@@ -1,131 +1,77 @@
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/basalt-lockup-dark.png"><img src="assets/basalt-lockup-light.png" alt="Basalt" width="480"></picture></p>
+<p align="center"><img src="assets/pumice-mark.svg" width="112" alt=""></p>
+<h1 align="center">Pumice</h1>
+<p align="center"><b>DeepSeek-V4.1-Flash on a gaming PC: one 16 GB card and 64 GB of RAM.</b></p>
 
-Basalt is a local inference engine for large language models: **Qwen3.8-Flash-Next**, **DeepSeek-V4.1-Flash**, **Qwen3.8-27B**, **Qwen4-35B-A3B**, **Qwen3.6-35B-A3B**, **Hy4-flash**, **Inkling 2 Mini**, **ERNIE-5.5-Flash**, **Gemma 4**, **GLM-5.3-Flash**, **Mistral 5 Nano** and **Muse Glimmer 1.5**. It runs
-on an NVIDIA Blackwell GPU (sm_120) on Linux and Windows x64, and on the integrated Blackwell of the DGX Spark and the RTX Spark
-(Arm64, sm_121), with what does not fit in VRAM
-(the experts of a mixture-of-experts model) in system RAM, and optionally on more GPUs. The server speaks the OpenAI and Anthropic APIs. Website: [basaltllm.com](https://basaltllm.com).
+Pumice runs a mixture-of-experts model that is much larger than your memory. The experts that fit neither the card nor RAM stay on the
+SSD, and Pumice keeps the card, the RAM, the CPU and the drives busy at the same time to fetch them.
 
-<p align="center"><img src="docs/img/frontend.webp" alt="The Basalt web UI while a reply streams" width="720"></p>
+It is [Basalt](https://github.com/jesdga95/basalt) by Jesús Gulfo and its contributors, with a new decode path for PCs that run out of
+RAM. Everything else is Basalt's work: the engine, the kernels, the server, the console and the pack format.
 
-**Help wanted:** spare Blackwell compute for testing? See [Contributing](CONTRIBUTING.md#other-ways-to-help).
+<p align="center"><img src="assets/speed.svg" width="720" alt="Tokens per second while writing: Basalt 28, Pumice with --low-ram 53, with --low-ram --drive-map 57"></p>
 
-Questions, help or just hanging out: join the [Discord](https://discord.gg/HMakYWw9G6).
+| tokens per second | Basalt | Pumice `--low-ram` | Pumice `--low-ram --drive-map` |
+|---|---:|---:|---:|
+| Conversation | 22.7 | 45.4 | 48.0 |
+| Essay | 24.7 | 47.8 | 52.0 |
+| JSON output | 35.9 | 66.3 | 70.0 |
+| **Average of the three** | **27.7** | **53.2** | **56.6** |
+| Reading a 16K prompt | 1,066 | 1,079 | 1,094 |
 
-<p align="center">
-  <a href="https://github.com/sponsors/jesdga95"><img src="assets/donate/github.svg" height="44" alt="Sponsor on GitHub"></a>
-  <a href="https://ko-fi.com/jesdga"><img src="assets/donate/kofi.svg" height="44" alt="Support on Ko-fi"></a>
-  <a href="https://paypal.me/jesdga"><img src="assets/donate/paypal.svg" height="44" alt="Donate on PayPal"></a>
-</p>
+Same PC, same pack, same RAM for experts, the same three prompts, in alternating order. How it was measured, every run and the raw files:
+[benchmarks](docs/benchmarks/low-ram.md).
 
-Installing a release for the first time? Follow the [step-by-step installation guide](docs/install.md).
+**The PC:** RTX 5070 Ti 16 GB (300 W, PCIe 5.0 x16), Ryzen 7 7800X3D, 64 GB DDR5, two PCIe 5.0 NVMe drives striped, Linux.
+**The pack:** DeepSeek-V4.1-Flash-1214, ISTA-DASLab's GSQ-RCO IQ2_XXS experts, 351 GB on disk.
 
-## Requirements
+> [!NOTE]
+> This is about small PCs. If RAM and VRAM hold all the experts, Basalt is already faster than these numbers: its
+> [community table](https://basaltllm.com/community/) has single RTX 5090 systems with 188 GB of RAM and more at 89 to 179 tok/s.
 
-- Linux x86-64 with AVX2, or Windows 10 1903+ x64, with an NVIDIA Blackwell GPU (compute capability 12.0) ([platforms](docs/platforms.md)).
-- Or a DGX Spark or another GB10 machine: Linux Arm64 with its integrated Blackwell GPU (12.1) ([Arm64](docs/arm64.md)).
-- Or an RTX Spark laptop: Windows on Arm with the N1X's integrated Blackwell GPU (12.1) and CUDA 13.4+ ([Arm64](docs/arm64.md#windows-on-arm)).
-- An NVIDIA driver of the R580 branch or newer, and the CUDA 13 toolkit (or its cuBLAS package): Basalt loads cuBLAS at run time.
-- To build: CMake 3.30+ with Ninja and GCC 13+ on Linux, or Visual Studio 2022+ with its C++ workload on Windows.
-- Enough system RAM for the experts that do not fit in VRAM.
-- The prebuilt Linux archives need glibc 2.38 and a libstdc++ with `GLIBCXX_3.4.32` (GCC 13's), so they do not run on Ubuntu 22.04 (glibc 2.35). Build from source or use the container image there ([platforms](docs/platforms.md#release-archives)).
-- For the v0.9.0 Windows archives, install the
-  [Visual C++ v14 Redistributable](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist)
-  matching the archive (x64 or Arm64). Without it, even `basalt.exe doctor` can exit silently with `0xC0000135`.
-  Current source builds link the MSVC runtime statically by default.
+## What is new
+
+- **`--low-ram`**: experts from the SSD run on the card as they land, the PCIe bus and the CPU share those in RAM, and the next layer's likely experts
+  cross the bus before they are asked for. No setup.
+- **`--drive-map`** (Linux): the NVMe drives write experts **straight into the memory of a GeForce card**, past RAM, with io_uring, a Vulkan
+  window onto the card and a 100-line kernel module.
+- **A drafter that follows the text**: the speculative drafter swaps its experts for the ones the text needs.
+
+The weights and the model's own choice of experts are untouched. How it works, what it needs and its limits: [low RAM](docs/low-ram.md).
 
 ## Quick start
 
-Either unpack a prebuilt archive (Linux and Windows, x64 and Arm64) from a
-[release](https://github.com/jesdga95/basalt/releases) and make the server's Python environment in its folder with
-[uv](https://docs.astral.sh/uv/getting-started/installation/):
-
-Use a **v0.8.0 or newer** prebuilt archive for the commands below. Replace `X.Y.Z` and the platform with the
-folder name you unpacked. Run `uv sync` in the folder containing `pyproject.toml`, `uv.lock` and `serve/`.
-If uv cannot find `pyproject.toml`, check whether you are inside `bin/` or one level above the extracted folder.
-
-The v0.7.3 archive ships `requirements.txt`. Follow the [v0.7.3 instructions](https://github.com/jesdga95/basalt/blob/v0.7.3/README.md#quick-start)
-for that release or extract the newer archive into a fresh folder. Copying individual files from main mixes versions.
+You need an NVIDIA Blackwell card (RTX 50 series), the R580 driver or newer, CUDA 13, CMake 3.30+, Ninja, GCC 13+, and a fast NVMe
+drive with room for the pack.
 
 ```sh
-cd basalt-vX.Y.Z-linux-x64
-uv sync                                 # .venv with the packages uv.lock pins, and a Python 3.12-3.14 if the machine has none
-```
-
-Or build from source, which also makes `.venv` (and fetches uv when it is not installed):
-
-```sh
-git clone https://github.com/jesdga95/basalt
-cd basalt
-cmake --workflow --preset release       # every model: bin/basalt, bin/basalt-bench, bin/basalt-vision, and .venv
-```
-
-Optional, to build only some models:
-
-```sh
-cmake --preset release -DBASALT_MODELS=qwen4exp
+git clone @@REPO@@
+cd pumice
+cmake --preset release -DBASALT_MODELS=deepseek41
 cmake --build --preset release
 ```
 
-The preset builds with Ninja on Linux and with Visual Studio on Windows, so no Developer prompt is needed. A build of
-some models only, the tests, or a generator of your own: [building](docs/building.md).
-
-Then check the machine. `basalt doctor` names each missing piece (driver, GPU, cuBLAS, Python packages) in one line with
-its fix, and warns when FFmpeg is missing for video; `basalt serve` runs the same checks before it starts. The Windows archive needs the CUDA 13 cuBLAS DLLs at
-run time: download a CUDA 13 `libcublas` zip from NVIDIA's redist folder
-(`https://developer.download.nvidia.com/compute/cuda/redist/libcublas/windows-x86_64/`, or `windows-arm64/` on Arm64)
-and copy `bin\x64\cublas64_13.dll` and `bin\x64\cublasLt64_13.dll` (`bin\arm64\` on Arm64) beside `basalt.exe` (or put
-that folder on `PATH`), or install the CUDA 13 toolkit; `doctor` names the cuBLAS DLL it could not load:
+Get a DeepSeek-V4.1-Flash pack. The one measured here is a conversion of my own and is not published
+([how it was made](docs/benchmarks/low-ram.md#the-pack)); Basalt's
+[ready packs](docs/models/deepseek41.md#pack) load the same way. A pack with smaller experts is faster here, because more of them fit in RAM.
 
 ```sh
-bin/basalt doctor
+tools/low-ram.sh PACK.basalt --max-context 65536
 ```
 
-On Windows, run `.\bin\basalt.exe doctor` from PowerShell.
+This sets up the direct path (it asks for `sudo`, and falls back to `--low-ram` alone when the PC cannot do it), then serves an OpenAI- and Anthropic-compatible
+API and a web console on <http://127.0.0.1:8080>. `DIRECT=0 tools/low-ram.sh ...` skips the root step.
 
-This example uses one Blackwell card. From the Basalt folder, download the [Qwen4 NVFP4 pack](docs/models/qwen4-35b-a3b.md):
+> [!WARNING]
+> The direct path loads a kernel module and gives your user read access to the raw drives the pack is on. Read
+> [what that means](docs/low-ram.md#what-the-direct-path-needs) first, and do not use it on a shared machine.
 
-```sh
-uv tool run --from huggingface-hub hf download jesdga/Qwen4-35B-A3B-Basalt Qwen4-35B-A3B-NVFP4.basalt --local-dir models
-```
+All of Basalt's commands, configuration and API are unchanged (`bin/pumice` and `bin/basalt` are the same program): [documentation](docs/running.md),
+[configuration](docs/configuration/index.md), [API](docs/api.md).
 
-`uv tool run` runs the Hugging Face CLI in a separate Python environment. If CMake fetched `uv` during a source build,
-replace `uv` in the command with the executable path printed after `made by` in the configure output. Quote the path if it
-contains spaces. In PowerShell, use `& "<path-to-uv.exe>" tool run ...`.
+<details>
+<summary>The other models: everything Basalt runs, Pumice runs the same way</summary>
 
-Put the settings in `basalt_config.json`:
-
-```json
-{
-  "version": 2,
-  "models": [{ "model": "models/Qwen4-35B-A3B-NVFP4.basalt", "alias": "qwen4", "gpu": 0, "kv": "int8", "max-context": 8192 }],
-  "server": { "port": 8080 }
-}
-```
-
-```sh
-bin/basalt serve --config basalt_config.json
-```
-
-On Windows, start it with `.\bin\basalt.exe serve --config basalt_config.json`. The console logs `loaded` when the weights are ready. A client can check the `loaded` field at `http://127.0.0.1:8080/health`.
-
-Send the first message with the OpenAI-compatible API:
-
-```sh
-curl -sS http://127.0.0.1:8080/v1/chat/completions -H 'Content-Type: application/json' \
-  -d '{"model":"qwen4","messages":[{"role":"user","content":"Reply with the word ready."}],"max_tokens":32,"reasoning_effort":"none"}'
-```
-
-In PowerShell:
-
-```powershell
-$body = '{"model":"qwen4","messages":[{"role":"user","content":"Reply with the word ready."}],"max_tokens":32,"reasoning_effort":"none"}'
-(Invoke-RestMethod -Uri 'http://127.0.0.1:8080/v1/chat/completions' -Method Post -ContentType 'application/json' -Body $body).choices[0].message.content
-```
-
-See [configuration](docs/configuration/index.md) and [example configurations](docs/configuration/examples.md) for other context sizes and multi-GPU setups.
-The server's own API reference is at `/openapi.json`, rendered as Swagger UI at `/docs` and ReDoc at `/redoc` ([api](docs/api.md)).
-
-## Models
+Build with their names in `-DBASALT_MODELS` ([building](docs/building.md)). `--low-ram` is for DeepSeek-V4.1-Flash only so far.
 
 | Model | Context | Drafter | Images | Pack | Precision |
 |---|---|---|---|---|---|
@@ -142,47 +88,27 @@ The server's own API reference is at `/openapi.json`, rendered as Swagger UI at 
 | [Muse Glimmer 1.5](docs/models/museglimmer.md) | 1M | DFlash 2 | yes | [Hugging Face](https://huggingface.co/jesdga/Muse-Glimmer-1.5-Basalt) ([STQ](docs/models/museglimmer.md#stq-packs)) | [precision](docs/precision/museglimmer.md) |
 | [GLM-5.3-Flash](docs/models/glm-5-3-flash.md) | the pack's own | next-n, off by default | no | [convert from Unsloth's GGUFs](docs/models/glm-5-3-flash.md#pack) | [precision](docs/models/glm-5-3-flash.md#against-the-bf16-reference) |
 
-Every model reads documents (PDF, text), and its drafter is on by default unless the table says otherwise.
+</details>
 
-STQ-Trellis packs use Hadamard-rotated trellis coding with mixed-bitrate allocation (1.50 to 4.00 bpw) for smaller VRAM/RAM footprints (measured weights, sizes, and BF16 KLD comparisons in [precision](docs/precision/index.md)): per-expert (`v8`) for [DeepSeek-V4.1-Flash](docs/precision/deepseek41.md#1214-stq-packs) (`1214` 1.75 to 3.25 bpw and `1017`; single GPU, two-GPU `--gpu-mode split`, and multi-GPU `--gpu-mode peer`) and [Qwen4-35B-A3B](docs/precision/qwen4-35b-a3b.md#stq-packs) (`v3` 2.00 to 4.00 bpw for 6 to 24 GB single GPUs), and dense per-projection (`PAIR1`) for [Muse Glimmer 1.5](docs/precision/museglimmer.md#stq-packs) (2.00 to 3.50 bpw MLP / 2.50 to 4.00 bpw attention for 12 to 24 GB single GPUs and multi-GPU `--gpu-mode split`), with further models to follow.
+## Status
 
-All models compared, with each one's context limit, flags and cards: [models](docs/models/index.md).
+Early. The speeds come from one PC and one pack. The direct path is tested on Linux 7.4 with ntfs3 on two striped drives. `--low-ram` is written for
+Windows too but was not measured there in this version. Runs from other PCs are very welcome: [contributing](CONTRIBUTING.md).
 
-## Video
-
-Qwen4-35B-A3B, Qwen3.8-Flash-Next, Qwen3.8-27B and Muse Glimmer 1.5 read video; DeepSeek, Hy4-flash, Inkling 2 Mini, ERNIE-5.5-Flash, Gemma 4, GLM-5.3-Flash and Mistral 5 Nano do not. A video is named like an image in a chat message, and needs
-`--vision` and FFmpeg on the machine. Flash-Next decodes frames on the GPU with NVDEC; the 27B decodes them on the CPU.
-How a request names a video, and the limits: [video](docs/running.md#video).
-
-## Documentation
-
-- **About:** [what Basalt is and who makes it](docs/about.md).
-- **Run:** [running](docs/running.md), [metrics for sizing](docs/metrics.md), [configuration](docs/configuration/index.md), [models and the router](docs/configuration/models.md),
-  [sampling](docs/configuration/sampling.md), [image sources](docs/configuration/image-sources.md),
-  [documents](docs/configuration/documents.md),
-  [diagnostics](docs/configuration/diagnostics.md), [platforms](docs/platforms.md).
-- **Models:** [models](docs/models/index.md), [Flash-Next](docs/models/qwen38-flash-next.md), [DeepSeek](docs/models/deepseek41.md),
-  [Qwen3.8-27B](docs/models/qwen38-27b.md), [Qwen4-35B-A3B](docs/models/qwen4-35b-a3b.md), [Qwen3.6-35B-A3B](docs/models/qwen36-35b-a3b.md), [Hy4-flash](docs/models/hy4-flash.md), [Inkling 2 Mini](docs/models/inkling2.md),
-  [ERNIE-5.5-Flash](docs/models/ernie55.md), [Gemma 4](docs/models/gemma4.md), [Mistral 5 Nano](docs/models/mistral5.md), [Muse Glimmer 1.5](docs/models/museglimmer.md),
-  [the `.basalt` file](docs/model-file.md), [file format changes](docs/basalt-file-changelog.md).
-- **Quality:** [precision](docs/precision/index.md), [method](docs/precision/quality-suite.md).
-- **Build and develop:** [building](docs/building.md), [adding a model](docs/architecture/adding-a-model.md), [community runs](docs/community.md),
-  [changelog](docs/changelog/index.md), [contributing](CONTRIBUTING.md).
-- **Coding agents:** In a Basalt checkout, ask your agent to read [AGENTS.md](AGENTS.md) and follow [CONTRIBUTING.md](CONTRIBUTING.md) before changing or benchmarking Basalt.
+Problems with `--low-ram` or the direct path belong here, not in Basalt's issues.
 
 ## Credits
 
-- **Code:** [Strata](https://github.com/Niko1221/Strata) (MIT), where Basalt started; [Infernix](https://github.com/Wallawalla47/Infernix)
-  (Ian Ranson and contributors, Apache-2.0), whose kernels are adapted; [ggml and llama.cpp](https://github.com/ggml-org/llama.cpp)
-  (MIT); and [NInfer](https://github.com/Neroued/ninfer) (Neroued and contributors, Apache-2.0), whose FP8, int8 and expert
-  kernels are adapted. Licences: [THIRD_PARTY_LICENSES](THIRD_PARTY_LICENSES).
-- **Models:** [Qwen](https://huggingface.co/Qwen), [DeepSeek](https://huggingface.co/deepseek-ai), [Tencent](https://huggingface.co/tencent) (Hy4-flash), Thinking Machines Lab (Inkling 2 Mini), [Baidu](https://huggingface.co/baidu) (ERNIE-5.5-Flash), [Google](https://huggingface.co/google) (Gemma 4), [Mistral AI](https://huggingface.co/mistralai) (Mistral 5 Nano) and [Meta](https://huggingface.co/meta-models) (Muse Glimmer 1.5), under the licences on their cards;
-  [Unsloth](https://huggingface.co/unsloth)'s GGUFs; [NVIDIA](https://huggingface.co/nvidia)'s NVFP4 checkpoints;
-  [QUASAR-QAT](https://huggingface.co/QUASAR-QAT/Qwen3.8-27B-QUASAR-NVFP4)'s NVFP4 27B (Apache-2.0); [z-lab](https://huggingface.co/z-lab/Qwen3.8-27B-DFlash2)'s DFlash 2 drafter.
+- [Basalt](https://github.com/jesdga95/basalt) (MIT), by Jesús Gulfo and [its contributors](https://github.com/jesdga95/basalt/graphs/contributors). The git history here is theirs up to
+  commit [`cf65943e9`](https://github.com/jesdga95/basalt/commit/cf65943e9). If Pumice is useful to you, please
+  [support Basalt](https://github.com/sponsors/jesdga95).
+- What Basalt builds on: [Strata](https://github.com/Niko1221/Strata), [Infernix](https://github.com/Wallawalla47/Infernix),
+  [ggml and llama.cpp](https://github.com/ggml-org/llama.cpp), [NInfer](https://github.com/Neroued/ninfer) and others, in [THIRD_PARTY_LICENSES](THIRD_PARTY_LICENSES).
+- [DeepSeek](https://huggingface.co/deepseek-ai) for the model and [ISTA-DASLab](https://huggingface.co/ISTA-DASLab) for the GSQ-RCO quantization.
+- The low-RAM work was designed, written and measured with [Claude Code](https://claude.com/claude-code).
 
-Thank you to everyone who has [contributed](https://github.com/jesdga95/basalt/graphs/contributors) or
-[sponsored](https://github.com/sponsors/jesdga95) the project.
+Pumice is an independent project. It is not affiliated with or endorsed by Basalt, DeepSeek, ISTA-DASLab or NVIDIA.
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+MIT, as Basalt: [LICENSE](LICENSE). The kernel module `tools/direct/bardma.c` is GPL-2.0.

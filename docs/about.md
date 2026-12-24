@@ -1,4 +1,9 @@
-# What is Basalt
+# About
+
+[Pumice](../README.md) is Basalt with a decode path for PCs whose RAM cannot hold a model's experts ([low RAM](low-ram.md)). It is a project of its own, not run by Basalt's
+authors. The rest of this page is Basalt's.
+
+## What is Basalt
 
 Basalt is a local inference engine for large language models. It runs mixture-of-experts and dense models on NVIDIA
 Blackwell GPUs (sm_120) on Linux and Windows x64, and on the integrated Blackwell of the DGX Spark and the RTX Spark (Arm64,
@@ -9,7 +14,7 @@ request monitor, a benchmark, and a chat with Salty, the assistant that reads th
 Each model is one `.basalt` file; [models](models/index.md) lists the ones Basalt runs and what each supports. To start, see
 [running](running.md) and [configuration](configuration/index.md).
 
-## Who founded and builds Basalt
+### Who founded and builds Basalt
 
 Basalt was founded by Jesus Gulfo ([@jesdga95](https://github.com/jesdga95)). It is built today by him together with its
 [contributors](https://github.com/jesdga95/basalt/graphs/contributors) and the community: people who send pull requests,
@@ -18,7 +23,7 @@ report issues, and share benchmark runs from their own cards ([community runs](c
 It started from [Strata](https://github.com/Niko1221/Strata)'s code in October 2026, has since been almost entirely rewritten, and
 adapts work from other open projects; the README's Credits and `THIRD_PARTY_LICENSES` name them.
 
-## Where to find Basalt
+### Where to find Basalt
 
 - Code and releases: [github.com/jesdga95/basalt](https://github.com/jesdga95/basalt)
 - Website: [basaltllm.com](https://basaltllm.com)

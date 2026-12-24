@@ -1,0 +1,95 @@
+# Low-RAM benchmarks
+
+What [`--low-ram`](../low-ram.md) and `--drive-map` bring on a PC whose memory holds 45% of the model's experts.
+
+| tokens per second | Basalt | Pumice `--low-ram` | Pumice `--low-ram --drive-map` |
+|---|---:|---:|---:|
+| Conversation | 22.7 | 45.4 | 48.0 |
+| Essay | 24.7 | 47.8 | 52.0 |
+| JSON output | 35.9 | 66.3 | 70.0 |
+| **Average of the three** | **27.7** | **53.2** | **56.6** |
+| Reading a 16K prompt | 1,066 | 1,079 | 1,094 |
+
+Tokens per second, mean of 3 runs per engine. "Basalt" is the unmodified commit Pumice starts from, `cf65943e9` (0.10.0 and later).
+The average of the three texts varies by at most 0.5 tok/s (standard deviation) between runs of one engine.
+
+## Every run
+
+In the order they ran. The files are `basalt-bench`'s own JSON, with folder names shortened.
+
+| Run | Engine | Conversation | Essay | JSON | Average | 16K prompt | Tokens per pass (conv, essay, JSON) |
+|---:|---|---:|---:|---:|---:|---:|---|
+| [1](runs/1-basalt.json) | Basalt | 22.4 | 24.1 | 36.0 | 27.5 | 1,055 | 1.68, 1.40, 5.93 |
+| [2](runs/2-low-ram.json) | Pumice `--low-ram` | 43.3 | 48.8 | 66.4 | 52.8 | 1,072 | 1.77, 1.53, 5.84 |
+| [3](runs/3-drive-map.json) | Pumice `--low-ram --drive-map` | 48.2 | 52.8 | 69.7 | 56.9 | 1,088 | 2.12, 1.69, 5.98 |
+| [4](runs/4-drive-map.json) | Pumice `--low-ram --drive-map` | 47.1 | 51.5 | 70.2 | 56.3 | 1,062 | 2.37, 1.66, 6.22 |
+| [5](runs/5-low-ram.json) | Pumice `--low-ram` | 46.9 | 48.0 | 66.2 | 53.7 | 1,084 | 1.91, 1.56, 5.53 |
+| [6](runs/6-basalt.json) | Basalt | 22.8 | 24.7 | 36.0 | 27.8 | 1,057 | 1.78, 1.41, 5.99 |
+| [7](runs/7-basalt.json) | Basalt | 22.9 | 25.1 | 35.5 | 27.9 | 1,086 | 1.63, 1.39, 5.60 |
+| [8](runs/8-low-ram.json) | Pumice `--low-ram` | 46.0 | 46.5 | 66.5 | 53.0 | 1,081 | 1.98, 1.45, 5.93 |
+| [9](runs/9-drive-map.json) | Pumice `--low-ram --drive-map` | 48.6 | 51.6 | 69.9 | 56.7 | 1,133 | 2.18, 1.63, 5.98 |
+
+Tokens per pass is the luck and skill of the drafter: higher means more tokens per step. The prompts, the seed and the settings are the same for all, but
+the text a run writes is not, because placement changes rounding. This is why single runs differ, and why the table shows means.
+
+## The machine
+
+| | |
+|---|---|
+| Card | RTX 5070 Ti 16 GB, 300 W limit, PCIe 5.0 x16, driver 620.85.02 (a second card drives the screen and does no work) |
+| CPU | Ryzen 7 7800X3D, 8 cores |
+| RAM | 64 GB DDR5-5200 (4 x 16 GB), 50 GiB of it for experts, about 5 GB left free |
+| Drives | two KIOXIA Exceria Pro G2 (PCIe 5.0 x4 each), dm-striped in 256 KB chunks, ntfs3, mounted read-only |
+| System | CachyOS, Linux 7.4.0, CUDA 13.5.79, PCIe ASPM policy `performance` |
+
+One slower drive will do worse: about 8 to 10% of the experts a window asks for come from the drives.
+
+## The pack
+
+DeepSeek-V4.1-Flash-1214 with the experts and trunk of [ISTA-DASLab's GSQ-RCO IQ2_XXS GGUF](https://huggingface.co/ISTA-DASLab/DeepSeek-V4.1-Flash-1214-GSQ-RCO-GGUF), 123 GiB of experts. The drafter, the vision tower and the
+MXFP8 Engram table are those of an existing DeepSeek-V4.1-Flash-1214 `.basalt` pack, copied with `tools/convert/convert.py --gguf ... --sections-from`. All
+1,043 tensors were compared with the sources (`--verify`). The pack is not published.
+
+Smaller experts mean more of them in memory, so the pack matters as much as the engine. They also cost quality: on the earlier 1017 checkpoint Basalt
+[measured](../precision/deepseek41.md#against-the-bf16-reference) a mean KLD of 0.43 for GSQ-RCO IQ2_XXS against 0.24 for UD-IQ2_XXS. This 1214 pack was not scored.
+
+## Checks
+
+**Real requests.** Eight new chat requests through the server's API, greedy, no thinking, at a 524,288-token context. None was used while tuning. One run each.
+
+| Request (up to 600 tokens) | Basalt | `--low-ram` | `--low-ram --drive-map` |
+|---|---:|---:|---:|
+| Review and rewrite a function | 21.2 | 43.2 | 50.6 |
+| Explain heat pumps | 21.6 | 47.0 | 51.2 |
+| Write an email | 20.5 | 45.7 | 50.1 |
+| Compare theories in history | 21.5 | 45.1 | 49.0 |
+| Write and explain SQL | 22.2 | 47.3 | 56.1 |
+| Write a story | 20.0 | 45.2 | 50.2 |
+| Explain a recipe, in Turkish | 24.6 | 44.8 | 62.6 |
+| Plan a trip | 23.7 | 46.3 | 51.5 |
+| **All tokens over all time** | **22.1** | **45.6** | **52.7** |
+
+**Long context**, `--low-ram --drive-map`, context 524,288. A made-up diary with three codes hidden near its start, middle and end:
+
+| Prompt | Reading | Writing after it | All three codes right |
+|---:|---:|---:|---|
+| 24,545 tokens | 1,572 tok/s | 46.9 tok/s | yes |
+| 302,574 tokens | 1,889 tok/s | 48.7 tok/s | yes |
+
+**The bytes.** After eight texts of 400 tokens, `--diag-check-experts` compared the 6,200 experts in RAM and the 800 on the card with the file: 0 differ.
+
+**The answers.** 20 short questions with one right answer (arithmetic, logic, four Python functions that are run, Turkish, JSON, a tool call): 19 of 20 with
+Basalt, with `--low-ram` and with `--low-ram --drive-map`, and the same one wrong. This is a smoke test, not a quality score; no KLD was measured.
+
+**Tests.** Basalt's test suite and a new test of every way an expert reaches a window (`expert_tier_refill_test`).
+
+## Run it yourself
+
+```sh
+bin/basalt-bench --model PACK.basalt --seed 1 -t conv,struct,prose -p 16384 -o json -- \
+    --resident-budget-gib 50 --low-ram --drive-map pack.map
+```
+
+Leave out `--drive-map`, or both flags, for the other two rows. `--engine PATH` runs another build of the engine with the same prompts.
+
+These numbers cannot go into Basalt's community table: it takes runs with every expert in memory only.
