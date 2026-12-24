@@ -20,9 +20,11 @@
 #include "basalt/platform/file.hpp"
 #include "basalt/platform/memory.hpp"
 #include "basalt/prefill/moe_mmq.hpp"
+#include "basalt/platform/direct_file.hpp"
 
 #include <algorithm>
 #include <array>
+#include <atomic>
 #include <chrono>
 #include <cstdio>
 #include <cstdint>
@@ -44,8 +46,10 @@ ExpertTier::~ExpertTier() {
     std::string read_err;
     await_reads(read_err);   // the reads write into the RAM tier or staging ring freed below
     wait_stage_all();
+    for (Ahead& a : ahead_) a.reads.wait(read_err);
     if (file_.data() != nullptr) platform::ram_guard_reclaim_view(nullptr, 0);   // before the view is unmapped
     report("final");
+    if (s_.diag_check_experts) check_experts();
     if (copy_stream_) issue(-1, kAllPieces);
     if (!peer_moves_.empty()) {   // every card: an idle card's sync is cheap, a skipped one leaves a copy in flight
         std::string e;
@@ -57,6 +61,7 @@ ExpertTier::~ExpertTier() {
     for (cudaEvent_t e : events_) cudaEventDestroy(e);
     for (cudaEvent_t e : out_events_) cudaEventDestroy(e);
     if (fetch_ev_) cudaEventDestroy(fetch_ev_);
+    close_push();
     close_fetch_scratch();
     close_direct_staging();
     if (gap_ev_) cudaEventDestroy(gap_ev_);
@@ -599,7 +604,7 @@ bool ExpertTier::open(const Reserve& reserve, float* h_rows, core::LoadPlan& rea
     }
 
     // the CPU side: the file view, the per-layer formats, the pool
-    if (homes_.file > 0) {
+    if (homes_.file > 0 && !s_.low_ram) {   // low_ram reads around the file cache: blob_of maps the pack if it ever must
         std::optional<platform::MappedFile> mf = platform::MappedFile::open_ro(s_.path, &err);
         if (!mf) return false;
         file_ = std::move(*mf);
@@ -681,9 +686,14 @@ bool ExpertTier::open(const Reserve& reserve, float* h_rows, core::LoadPlan& rea
         // the reserve: refills read through the file cache would grow the cache into that reserve between requests (and
         // the RAM guard then holds or stops them), so they go around it. With an explicit budget the room left is the
         // user's to choose, and the reads stay cached and concurrent.
-        const bool refill_around_cache = !ram_given && (split_stage() || !peers_.empty());
+        const bool refill_around_cache = s_.low_ram || (!ram_given && (split_stage() || !peers_.empty()));
         if (!reads_.open(s_.path, s_.fd, err, /*mapped_elsewhere=*/!refill_around_cache)) return false;
         if (!direct_vram_ssd_) uses_.assign((size_t) n_layers_ * n_expert_, 0);
+        if (s_.low_ram && peers_.empty()) {
+            for (Ahead& a : ahead_)
+                if (!a.reads.open(s_.path, s_.fd, err, /*mapped_elsewhere=*/false)) return false;
+            ahead_on_ = true;
+        }
     }
     if (s_.admit_uses > 0) uses_.assign((size_t) n_layers_ * n_expert_, 0);
     // what the start picked by itself, on the server's auto line; secondary split tiers joining a shared pool omit a
@@ -968,6 +978,8 @@ uint8_t* ExpertTier::ram_ptr(int layer, int e) const {
     if (!ram_compact_.empty() && ram_compact_[(size_t) layer])
         return ram_[(size_t) layer] + (size_t) ram_compact_off_[(size_t) layer * n_expert_ + (size_t) e];
     const int32_t r = ram_idx_[(size_t) layer * n_expert_ + e];
+    if (const uint64_t stride = refill_stride(layer))
+        return ram_[(size_t) layer] + r * stride + blob_off_at(layer, e) % platform::DirectFile::alignment();
     return ram_[(size_t) layer] + (size_t) r * (size_t) s_.layers[(size_t) layer].blob_bytes;
 }
 

@@ -445,6 +445,9 @@ bool load_request(const basalt::program::CommonOptions& o, const basalt::core::M
     lreq.draft_experts = o.draft_experts;
     lreq.diag_tier_frozen = o.diag_tier_frozen;
     lreq.kv_host_vmm = o.kv_host_vmm;
+    lreq.diag_check_experts = o.diag_check_experts;
+    lreq.low_ram = o.low_ram;
+    lreq.drive_map = o.drive_map;
     lreq.kv = o.kv;
     lreq.ple_io = o.ple_io;
     lreq.ple_row_cache = o.engram_cache_rows;
