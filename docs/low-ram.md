@@ -263,5 +263,7 @@ was made for `--low-ram` itself.
 
 - DeepSeek-V4.1-Flash and Mistral 5 Nano, one card: other models refuse the flag.
 - Measured with one pack of each model and one PC ([benchmarks](benchmarks/low-ram.md)). Packs whose experts have mixed sizes (STQ) should work and are untested.
+- The Linux half of the direct path was split into files of its own when Windows came in, with the same reads. That version was built and tested on Linux (Debian 13 in WSL2: every
+  test that can run there, and both models), but WSL2 has no raw drives, so the direct path itself was last run before the split. When it cannot start, the engine says so and goes through RAM.
 - Windows was measured on the same PC, in short runs ([benchmarks](benchmarks/windows.md)). Windows 10 has no I/O rings: file experts go through RAM there. Untested.
 - When RAM holds every expert, leave it off: it was made for the other case.

@@ -69,7 +69,7 @@ was not measured cleanly. `--drive-map none` turns it off.
 - **A full card:** another program filled the card past its 16 GB while experts were read into it. 3,947 batches of three experts, 0 wrong, and nothing written into the other program's memory.
 - **Pictures and three requests at once** work with both models.
 - **Tests:** all 154 CPU tests pass. Of 121 GPU tests, 106 pass, 9 need a second card or shared memory and skip, and six fail: `mistral5_kernels`, `mistral5_sdsa`, `ds41_router`, `ds41_attn_index`, `ds41_dspark` and `ds41_vision_reserve`. They fail the same way in the
-  unmodified Basalt on Windows.
+  unmodified Basalt on Windows. The Linux build of the same commit passes the first five on this card (Debian 13 in WSL2). The sixth expects a full card to refuse memory, which the Windows driver does not do.
 
 **Not tried:** Windows 10, a single drive, a real PC with 32 or 16 GB, a card that also drives the screen, hours of use, texts longer than 73,000 tokens, KLD.
 
