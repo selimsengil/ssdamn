@@ -158,6 +158,9 @@ struct TierAsk {
     uint64_t host_available = 0, host_total = 0, host_buffers = 0, ram_reserve = 0;
     uint64_t host_physical = 0;   ///< the RAM alone where host_available is bounded by the commit charge, else 0
     uint64_t cgroup_available = ~uint64_t{0}, cgroup_limit = ~uint64_t{0};
+    uint64_t ram_beside = 0;      ///< RAM the tier leaves beside its places (ExpertTierSpec::late_places, ram_spare)
+    uint64_t file_ring = 0;       ///< pinned once experts stay in the file, before the RAM tier is sized
+    bool around_cache = false;    ///< the file's experts are never read through the OS file cache, which then keeps no floor
 };
 
 /// What ExpertTier::open and plan_ext size from a TierAsk: homes per layer on each place (the main card's `main` 0 when its
