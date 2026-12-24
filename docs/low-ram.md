@@ -37,8 +37,8 @@ it says `warning: file experts go through RAM:` with the reason, and the engine 
 - Linux with io_uring reads into a dma-buf, and the headers of the running kernel. Tested on 7.4 only.
 - The whole card memory mapped (Resizable BAR on; `nvidia-smi -q | grep -A1 BAR1` shows as much as the card has).
 - The pack on ext4, xfs or ntfs3, on NVMe drives: a partition, LVM linear or striped volumes, or a dm-striped pair. **Not** btrfs,
-  md RAID or an encrypted volume; the tool says so and stops. Tested on ntfs3 over two striped drives; the map of a plain ext4
-  and xfs partition is checked by comparing it with the file.
+  md RAID or an encrypted volume; the tool says so and stops. The engine was run on ntfs3 over two striped
+  drives; on ext4 and xfs partitions only the map was tested.
 - The Vulkan loader (`libvulkan.so.1`) and, to build, the Vulkan headers.
 - Secure Boot refuses the module unless you sign it.
 

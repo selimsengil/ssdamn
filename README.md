@@ -41,7 +41,7 @@ The weights and the model's own choice of experts are untouched. How it works, w
 ## Quick start
 
 You need an NVIDIA Blackwell card (RTX 50 series), the R580 driver or newer, CUDA 13, CMake 3.30+, Ninja, GCC 13+, and a fast NVMe
-drive with room for the pack.
+drive with room for the pack. The direct path also needs the Vulkan headers when you build, the kernel headers and `setfacl`.
 
 ```sh
 git clone @@REPO@@
