@@ -21,6 +21,9 @@ environment and installs a Python 3.12-3.14 where there is none.
 
 ## Release archives
 
+SSDamn's own archive is for Windows x64 with an RTX 50 card and holds two models: [install it on Windows](low-ram.md#install-it-on-windows). The rest of this section describes Basalt's
+archives, whose needs are the same.
+
 Each release carries `basalt-vX.Y.Z-linux-x64.tar.gz`, `basalt-vX.Y.Z-linux-arm64.tar.gz` (the DGX Spark's, built for 12.1),
 `basalt-vX.Y.Z-windows-x64.zip` and `basalt-vX.Y.Z-windows-arm64.zip` (the RTX Spark's, likewise built for 12.1):
 `bin/` (`basalt`, `basalt-bench`, `basalt-device`, `basalt-vision`), `serve/`, `tools/` (what the server imports), `data/`,

@@ -141,6 +141,25 @@ What is different there:
 
 The speeds, every run and what held Windows back: [Windows benchmarks](benchmarks/windows.md).
 
+### Install it on Windows
+
+No compiler needed. For an RTX 50 series card on Windows 11:
+
+1. Install a current [NVIDIA driver](https://www.nvidia.com/drivers) (R580 or newer) and [uv](https://docs.astral.sh/uv/getting-started/installation/).
+2. Download `ssdamn-...-windows-x64.zip` from the [releases](https://github.com/selimsengil/ssdamn/releases/latest) and extract it.
+3. The engine needs NVIDIA's cuBLAS 13. With the CUDA 13 toolkit installed you have it. Otherwise download
+   [libcublas](https://developer.download.nvidia.com/compute/cuda/redist/libcublas/windows-x86_64/libcublas-windows-x86_64-13.11.0.59-archive.zip) and copy `cublas64_13.dll` and
+   `cublasLt64_13.dll` from its `bin\x64` folder into SSDamn's `bin` folder.
+4. In the extracted folder, let uv make the server's Python environment, and check everything:
+
+```bat
+uv sync
+bin\ssdamn doctor
+```
+
+Then start it with a [pack](../README.md#quick-start), as above. The archive holds the two models `--low-ram` is for, DeepSeek-V4.1-Flash and Mistral 5 Nano; for the others, build it.
+`--version` prints the version of the Basalt inside.
+
 ### Build it on Windows
 
 Install, in this order:
