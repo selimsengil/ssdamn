@@ -207,6 +207,8 @@ add_dependencies(basalt git_stamp)          # `basalt --version` names the commi
 # the project's own name for the same program; every command, config and pack stays Basalt's
 if(UNIX)
   add_custom_command(TARGET basalt POST_BUILD COMMAND ${CMAKE_COMMAND} -E create_symlink basalt $<TARGET_FILE_DIR:basalt>/ssdamn)
+elseif(WIN32)   # a symbolic link needs a privilege there
+  add_custom_command(TARGET basalt POST_BUILD COMMAND ${CMAKE_COMMAND} -E create_hardlink $<TARGET_FILE:basalt> $<TARGET_FILE_DIR:basalt>/ssdamn.exe)
 endif()
 target_include_directories(basalt PRIVATE ${CMAKE_BINARY_DIR}/stamp)
 target_include_directories(basalt_bench_objects PRIVATE ${CMAKE_BINARY_DIR}/stamp ${CMAKE_BINARY_DIR}/generated)

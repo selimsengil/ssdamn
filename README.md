@@ -69,8 +69,9 @@ open, one with a browser, and a 16 GB PC. About 5.5 GiB stay free for other prog
   computes this one. Part of `--low-ram`.
 - **Mistral 5 Nano on little RAM** (`--low-ram`): RAM and the card hold different experts, the missing ones are read while the others are computed, and the card's room for long
   prompts holds experts between them.
-- **`--drive-map`** (Linux, DeepSeek): the NVMe drives write experts **straight into the memory of a GeForce card**, past RAM, with io_uring, a Vulkan
-  window onto the card and a 100-line kernel module.
+- **The direct path** (DeepSeek): the NVMe drives write experts **straight into the memory of a GeForce card**, past RAM. On Linux with io_uring, a Vulkan
+  window onto the card and a 100-line kernel module; on Windows 11 with an I/O ring, and nothing to set up.
+- **Windows**: 2.8 times Basalt's writing speed with DeepSeek, 4 times with Mistral 5 Nano on 28 GiB of free RAM ([numbers](docs/benchmarks/low-ram.md#windows)).
 - **A drafter that follows the text**: the speculative drafter swaps its experts for the ones the text needs.
 
 How it works, what it needs and its limits: [low RAM](docs/low-ram.md).
@@ -98,12 +99,15 @@ here, because more of them fit in RAM.
 tools/low-ram.sh PACK.basalt --max-context 65536
 ```
 
-For DeepSeek this first sets up the direct path (it asks for `sudo`, and falls back to `--low-ram` alone when the PC cannot do it), then serves an OpenAI- and Anthropic-compatible
+On Windows 11: `bin\ssdamn serve PACK.basalt --low-ram --max-context 65536`, with `--resident-budget-gib 41` for DeepSeek on 64 GB of RAM. Building there needs Visual
+Studio 2022, `clang-cl` and the Vulkan SDK: [Windows](docs/low-ram.md#windows).
+
+For DeepSeek the script first sets up the direct path (it asks for `sudo`, and falls back to `--low-ram` alone when the PC cannot do it), then serves an OpenAI- and Anthropic-compatible
 API and a web console on <http://127.0.0.1:8080>. `DIRECT=0 tools/low-ram.sh ...` skips the root step.
 
 > [!WARNING]
-> The direct path loads a kernel module and gives your user read access to the raw drives the pack is on. Read
-> [what that means](docs/low-ram.md#what-the-direct-path-needs) first, and do not use it on a shared machine.
+> On Linux the direct path loads a kernel module and gives your user read access to the raw drives the pack is on. Read
+> [what that means](docs/low-ram.md#what-the-direct-path-needs-on-linux) first, and do not use it on a shared machine.
 
 All of Basalt's commands, configuration and API are unchanged (`bin/ssdamn` and `bin/basalt` are the same program): [documentation](docs/running.md),
 [configuration](docs/configuration/index.md), [API](docs/api.md).
@@ -132,8 +136,8 @@ Build with their names in `-DBASALT_MODELS` ([building](docs/building.md)). `--l
 
 ## Status
 
-Early. The speeds come from one PC and one pack of each model, and those of Mistral 5 Nano from simulated small PCs. The direct path is tested on Linux 7.4 with ntfs3 on two striped drives. `--low-ram` is written for
-Windows too but was not measured there in this version. The builds for RTX 40 and 30 cards have never run on one.
+Early. The speeds come from one PC and one pack of each model, and those of Mistral 5 Nano from simulated small PCs. The direct path is tested on Linux 7.4 with ntfs3 and on
+Windows 11 with NTFS, on two striped drives; the Windows speeds are single short runs. The builds for RTX 40 and 30 cards have never run on one.
 With DeepSeek, one PCIe 5.0 drive instead of two should give about 47 tok/s, a PCIe 4.0 drive about 35: [estimates](docs/low-ram.md#which-drives), not measurements. Runs from other PCs are very welcome: [contributing](CONTRIBUTING.md).
 
 Problems with `--low-ram` or the direct path belong here, not in Basalt's issues.

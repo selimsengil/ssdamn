@@ -2,12 +2,14 @@
 
 `--low-ram` is for a PC that cannot hold a mixture-of-experts model in RAM and VRAM together, so every few tokens need experts
 from the SSD. It works with DeepSeek-V4.1-Flash packs on one card, and with [Mistral 5 Nano](#mistral-5-nano).
-`--drive-map` adds a second step on Linux, for DeepSeek: those experts go from the NVMe drives straight into the card's memory.
+For DeepSeek there is a second step, the direct path: those experts go from the NVMe drives straight into the card's memory. Linux needs
+a map of the drives for it (`--drive-map`), Windows 11 nothing.
 
 | | needs | what changes |
 |---|---|---|
 | `--low-ram` | nothing more than Basalt | the card, the bus, the CPU and the drives work on a layer at the same time |
-| `--low-ram --drive-map FILE` | Linux, NVMe, root once per restart | the drives write into the card; the RAM path carries only what RAM holds |
+| the direct path, Linux: `--low-ram --drive-map FILE` | NVMe, root once per restart | the drives write into the card; the RAM path carries only what RAM holds |
+| the direct path, Windows 11: a part of `--low-ram` | NVMe | the same |
 
 Speeds: [DeepSeek](benchmarks/low-ram.md), [Mistral 5 Nano](benchmarks/low-ram-mistral5.md). The sections below are about DeepSeek unless they name Mistral.
 
@@ -95,7 +97,7 @@ What it does there:
 - **Prompts read what they route to.** A layer's experts are read once its routing names them. Until then the drives go on with the next layer's likeliest.
 - **A draft never waits for the file.** The drafter leaves out the experts only the file holds. The model verifies every draft, so this moves speed only.
 
-One card, on Linux so far. `--drive-map` is for DeepSeek only. Another way to run this model from an SSD, on llama.cpp:
+One card. The direct path is for DeepSeek only. Another way to run this model from an SSD, on llama.cpp:
 [fast-local-nemochunk](https://github.com/mtanski/fast-local-nemochunk).
 
 ## Convert a pack
@@ -117,7 +119,29 @@ The pack is about 259 GB, written beside the downloads; those can go afterwards.
 (`uv sync`). The command was checked with `--dry-run`, which lays the whole pack out; a pack made this way has not been run here.
 It differs from the measured one in the Engram table: IQ4_NL instead of MXFP8.
 
-## What the direct path needs
+## Windows
+
+```bat
+bin\ssdamn serve PACK.basalt --low-ram --resident-budget-gib 41
+```
+
+Nothing to set up. On Windows 11 the direct path is a part of `--low-ram` for DeepSeek: no map, no driver, no administrator. `--drive-map none` turns it off.
+Leave the budget out for Mistral 5 Nano, as on Linux.
+
+What is different there:
+
+- **The budget.** Windows lets a card hold about 41 of 64 GB of RAM. Experts above that stay out of the card's reach, so a larger budget does not help.
+- **The direct path** reads the pack file itself, through an I/O ring that holds a window of the card's memory (resizable BAR has to be on). The window's
+  pages are locked once: locking them for each read costs a core about 0.25 ms per MiB and caps `ReadFile` at 4 GB/s. The card then copies each piece from the
+  window to its place, because Windows puts memory that is both mapped and shared with CUDA into RAM. If Windows moves the window, the engine
+  notices, reads the piece again and goes on through RAM.
+- **No cached reads.** NTFS completes a file's unbuffered reads one at a time while anything maps the file or reads it through the cache. With `--low-ram`
+  nothing in the engine does.
+- **Clang for the CPU's experts.** Build with `clang-cl` on `PATH` (or `-DBASALT_CLANG_CL=...`): from MSVC the MXFP4 experts run at 23 GB/s instead of 60 on a
+  Ryzen 7 7800X3D. Only the kernel files go to Clang; without it the build says so and uses MSVC.
+- **To build the direct path** install the Vulkan SDK, or name a folder with the Vulkan headers in `-DBASALT_VULKAN_INCLUDE=...`.
+
+## What the direct path needs on Linux
 
 - Linux with io_uring reads into a dma-buf, and the headers of the running kernel. Tested on 7.4 only.
 - The whole card memory mapped (Resizable BAR on; `nvidia-smi -q | grep -A1 BAR1` shows as much as the card has).
@@ -218,5 +242,5 @@ was made for `--low-ram` itself.
 
 - DeepSeek-V4.1-Flash and Mistral 5 Nano, one card: other models refuse the flag.
 - Measured with one pack of each model and one PC ([benchmarks](benchmarks/low-ram.md)). Packs whose experts have mixed sizes (STQ) should work and are untested.
-- `--low-ram` without a map also builds on Windows; this version was not measured there.
+- Windows was measured on the same PC, in single short runs ([benchmarks](benchmarks/low-ram.md#windows)). Windows 10 has no I/O rings: file experts go through RAM there. Untested.
 - When RAM holds every expert, leave it off: it was made for the other case.
