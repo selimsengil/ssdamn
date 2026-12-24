@@ -66,6 +66,24 @@ reloads the engine:
 }
 ```
 
+## Your card
+
+Nothing to set. At the start the engine reads how much of the card and of RAM is free, and places as many experts as fit: a bigger card gets more of them, a smaller one fewer, and a desktop
+or another program on the card counts as used. On a card too small for DeepSeek's drafter it leaves the drafter out and reads prompts in smaller chunks. Before, and in Basalt, DeepSeek did not start there.
+
+| Free on the card | DeepSeek, conversation | 16K prompt | Experts on the card, per layer | Drafter |
+|---|---:|---:|---:|---|
+| 14.6 GB, a 16 GB card with the desktop on it | 36 tok/s | 1,600 | 17 | yes |
+| 13.1 GB | 35 | 950 | 12 | yes |
+| 11.4 GB, about a 12 GB card | 30 | not run | 15 | no |
+| 10.3 GB, a 12 GB card with a busy desktop | 29 | 990 | 11 | no |
+| 9.3 GB | 26 | 380 | 6 | no |
+
+Mistral 5 Nano with 11.4 GB free on the card and 28 GiB of RAM free writes 79 tok/s. An 8 GB card is too small for both models.
+
+**Simulated:** one short run each on Windows (the first row's 16K prompt without the desktop), on the 16 GB card with part of its memory held by another program. No 12 GB card has run it, and no 24 or 32 GB card either: by the same rule a
+24 GB card would hold about 40 experts per layer. `ram-experts` and `expert homes` in the log show what was chosen. `--resident-budget-gib` and `--expert-cache` set a limit by hand.
+
 ## Mistral 5 Nano
 
 For a PC with 32 GB of RAM, or even 16. The model's experts take 46 GiB: a PC with 64 GB holds them all and does not need `--low-ram`.
@@ -122,11 +140,11 @@ It differs from the measured one in the Engram table: IQ4_NL instead of MXFP8.
 ## Windows
 
 ```bat
-bin\ssdamn serve PACK.basalt --low-ram --resident-budget-gib 41
+bin\ssdamn serve PACK.basalt --low-ram
 ```
 
 Nothing to set up. On Windows 11 the direct path is a part of `--low-ram` for DeepSeek: no map, no driver, no administrator. `--drive-map none` turns it off.
-Leave the budget out for Mistral 5 Nano, as on Linux.
+No RAM budget is needed: the engine takes what is free but about 9 GB, up to the limit below.
 
 What is different there:
 

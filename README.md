@@ -72,6 +72,7 @@ open, one with a browser, and a 16 GB PC. About 5.5 GiB stay free for other prog
 - **The direct path** (DeepSeek): the NVMe drives write experts **straight into the memory of a GeForce card**, past RAM. On Linux with io_uring, a Vulkan
   window onto the card and a 100-line kernel module; on Windows 11 with an I/O ring, and nothing to set up.
 - **Windows 11**: 37 to 39 tok/s with DeepSeek, where Basalt did 13, and 87 to 99 with Mistral 5 Nano on 28 GiB of free RAM, where Basalt did 21 ([every number](docs/benchmarks/windows.md)).
+- **It fits itself to your card and RAM**: DeepSeek starts on a 12 GB card too, at about 30 tok/s ([simulated](docs/low-ram.md#your-card)).
 - **A drafter that follows the text**: the speculative drafter swaps its experts for the ones the text needs.
 
 How it works, what it needs and its limits: [low RAM](docs/low-ram.md).
@@ -100,7 +101,7 @@ tools/low-ram.sh PACK.basalt --max-context 65536
 ```
 
 **On Windows 11** you need no compiler: download the [release](https://github.com/selimsengil/ssdamn/releases/latest) and follow [these steps](docs/low-ram.md#install-it-on-windows). Then `bin\ssdamn serve PACK.basalt --low-ram
---max-context 65536`, with `--resident-budget-gib 41` for DeepSeek on 64 GB of RAM. To build it yourself: [two commands](docs/low-ram.md#build-it-on-windows).
+--max-context 65536`. To build it yourself: [two commands](docs/low-ram.md#build-it-on-windows).
 
 For DeepSeek the script first sets up the direct path (it asks for `sudo`, and falls back to `--low-ram` alone when the PC cannot do it), then serves an OpenAI- and Anthropic-compatible
 API and a web console on <http://127.0.0.1:8080>. `DIRECT=0 tools/low-ram.sh ...` skips the root step.
