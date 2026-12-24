@@ -137,9 +137,30 @@ What is different there:
   notices, reads the piece again and goes on through RAM.
 - **No cached reads.** NTFS completes a file's unbuffered reads one at a time while anything maps the file or reads it through the cache. With `--low-ram`
   nothing in the engine does.
-- **Clang for the CPU's experts.** Build with `clang-cl` on `PATH` (or `-DBASALT_CLANG_CL=...`): from MSVC the MXFP4 experts run at 23 GB/s instead of 60 on a
-  Ryzen 7 7800X3D. Only the kernel files go to Clang; without it the build says so and uses MSVC.
-- **To build the direct path** install the Vulkan SDK, or name a folder with the Vulkan headers in `-DBASALT_VULKAN_INCLUDE=...`.
+- **Clang for the CPU's experts.** From MSVC the MXFP4 experts run at 23 GB/s instead of 60 on a Ryzen 7 7800X3D, so `clang-cl` compiles the kernel files.
+
+The speeds, every run and what held Windows back: [Windows benchmarks](benchmarks/windows.md).
+
+### Build it on Windows
+
+Install, in this order:
+
+1. [Visual Studio 2022](https://visualstudio.microsoft.com/downloads/) or its Build Tools, 17.14 or newer, with "Desktop development with C++" (it brings CMake and Ninja).
+2. [CUDA 13](https://developer.nvidia.com/cuda-downloads).
+3. [LLVM](https://github.com/llvm/llvm-project/releases), for `clang-cl`. Without it the build says so and uses MSVC. In another place than `Program Files\LLVM` or `PATH`:
+   `-DBASALT_CLANG_CL=...`.
+4. The [Vulkan SDK](https://vulkan.lunarg.com/sdk/home#windows). Without it the build leaves the direct path out. Only the headers are needed: `-DBASALT_VULKAN_INCLUDE=...` names
+   a folder with them.
+
+Then, in the "x64 Native Tools Command Prompt for VS 2022":
+
+```bat
+cmake --preset ninja -DBASALT_MODELS="deepseek41;mistral5"
+cmake --build --preset ninja
+```
+
+The configure prints `CPU kernels:` with the path of `clang-cl` when it found it. From any other shell the `release` preset does the same through Visual Studio, slower:
+[platforms](platforms.md#building-on-windows).
 
 ## What the direct path needs on Linux
 
@@ -242,5 +263,5 @@ was made for `--low-ram` itself.
 
 - DeepSeek-V4.1-Flash and Mistral 5 Nano, one card: other models refuse the flag.
 - Measured with one pack of each model and one PC ([benchmarks](benchmarks/low-ram.md)). Packs whose experts have mixed sizes (STQ) should work and are untested.
-- Windows was measured on the same PC, in single short runs ([benchmarks](benchmarks/low-ram.md#windows)). Windows 10 has no I/O rings: file experts go through RAM there. Untested.
+- Windows was measured on the same PC, in short runs ([benchmarks](benchmarks/windows.md)). Windows 10 has no I/O rings: file experts go through RAM there. Untested.
 - When RAM holds every expert, leave it off: it was made for the other case.

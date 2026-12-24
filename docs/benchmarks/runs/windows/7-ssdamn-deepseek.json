@@ -1,0 +1,194 @@
+{
+ "engine_version": "0.11.0",
+ "commit": "2c7744aa25",
+ "build_type": "Release",
+ "cuda_toolkit": "13.5.79",
+ "power_limit": "300 W",
+ "repetitions": 1,
+ "seed": "1",
+ "driver": "621.47",
+ "cuda_driver": "13.5",
+ "gpus": [
+  {
+   "name": "NVIDIA GeForce RTX 5070 Ti",
+   "power_limit_w": 300,
+   "power_max_w": 300,
+   "sm_mhz": 1417,
+   "mem_mhz": 15801
+  },
+  {
+   "name": "NVIDIA GeForce GTX 1660 SUPER",
+   "power_limit_w": 125,
+   "power_max_w": 150,
+   "sm_mhz": 300,
+   "mem_mhz": 405
+  }
+ ],
+ "model": "DeepSeek-V4.1-Flash-1214-ISTA-GSQ-RCO-IQ2_XXS-MXFP8E.basalt",
+ "engine_info": {
+  "batch_slots": "1",
+  "commit": "2c7744aa25-dirty",
+  "context": "131072",
+  "continuous": "1",
+  "cpu_l3": "0-15",
+  "engine": "0.11.0",
+  "eos_ids": "1",
+  "expert_slots": "680",
+  "expert_slots_primary": "680",
+  "gpus": "0000:01:00.0",
+  "kv": "fp8+fp4",
+  "kv_room": "cuda0:130023424:131072",
+  "logit_bias": "129280",
+  "lookup": "3",
+  "media_cache": "1",
+  "mtp_max": "0",
+  "quant": "IQ1_M",
+  "ram_experts_mib": "42086",
+  "resident_budget_requested_bytes": "44023414784",
+  "slot0_solo": "1",
+  "slot_cache": "1",
+  "solo_any_slot": "1",
+  "spec": "8",
+  "spill_bytes": "88606033920",
+  "spill_experts": "10280",
+  "spill_total": "15360",
+  "text_prompt": "1"
+ },
+ "peer_tier": "",
+ "engine_args": "--model DeepSeek-V4.1-Flash-1214-ISTA-GSQ-RCO-IQ2_XXS-MXFP8E.basalt --max-context 131072 --low-ram --resident-budget-gib 41 --diag-check-experts --gpu 0 --draft-log draft.log",
+ "lossy": [],
+ "summary": [
+  {
+   "test": "pp2048",
+   "tok_s_mean": 603.278,
+   "tok_s_stddev": 0
+  },
+  {
+   "test": "pp16384",
+   "tok_s_mean": 1685.23,
+   "tok_s_stddev": 0
+  },
+  {
+   "test": "tg conv",
+   "tok_s_mean": 37.3794,
+   "tok_s_stddev": 0,
+   "accept_pct_mean": 75.6708,
+   "draft_len_mean": 1.34053
+  },
+  {
+   "test": "tg prose",
+   "tok_s_mean": 39.2983,
+   "tok_s_stddev": 0,
+   "accept_pct_mean": 78.1076,
+   "draft_len_mean": 0.691026
+  }
+ ],
+ "results": [
+  {
+   "repetition": 1,
+   "test": "tg conv",
+   "tok_s": 37.3794,
+   "tokens": 839,
+   "decode_ms": 22445.5,
+   "drafted": 559,
+   "accepted": 423,
+   "acceptance_pct": 75.6708,
+   "tokens_per_pass": 2.01683,
+   "mean_draft_len": 1.34053,
+   "finish": "stop",
+   "hit_pct": 89.0458,
+   "hits": 90044,
+   "lookups": 101121,
+   "windows": 417,
+   "mean_t": 2.34053,
+   "tokens_per_window": 2.01439,
+   "ms_per_window": 53.8261,
+   "passes_per_s": 18.5783,
+   "mix_verify_ms": 50.1715,
+   "verify_ms_by_t": {
+    "1": 30.03,
+    "2": 44.304,
+    "3": 61.867,
+    "4": 79.29,
+    "5": 89.076,
+    "6": 105.65,
+    "8": 130.259
+   },
+   "window_share_by_t": {
+    "1": 0.0407674,
+    "2": 0.685851,
+    "3": 0.203837,
+    "4": 0.0431655,
+    "5": 0.0191847,
+    "6": 0.00479616,
+    "8": 0.00239808
+   },
+   "sm_mhz_after": 2767,
+   "mem_mhz_after": 15801
+  },
+  {
+   "repetition": 1,
+   "test": "tg prose",
+   "tok_s": 39.2983,
+   "tokens": 1200,
+   "decode_ms": 30535.7,
+   "drafted": 539,
+   "accepted": 421,
+   "acceptance_pct": 78.1076,
+   "tokens_per_pass": 1.54044,
+   "mean_draft_len": 0.691026,
+   "finish": "length",
+   "hit_pct": 94.273,
+   "hits": 148380,
+   "lookups": 157394,
+   "windows": 780,
+   "mean_t": 1.69103,
+   "tokens_per_window": 1.53974,
+   "ms_per_window": 39.1483,
+   "passes_per_s": 25.5439,
+   "mix_verify_ms": 35.7521,
+   "verify_ms_by_t": {
+    "1": 26.001,
+    "2": 39.928,
+    "3": 56.186,
+    "4": 76.641
+   },
+   "window_share_by_t": {
+    "1": 0.410783,
+    "2": 0.500642,
+    "3": 0.0834403,
+    "4": 0.00513479
+   },
+   "sm_mhz_after": 2775,
+   "mem_mhz_after": 15801
+  },
+  {
+   "repetition": 1,
+   "test": "pp2048",
+   "depth_tokens": 2048,
+   "prompt_tokens": 1951,
+   "reused_tokens": 0,
+   "prompt_ms": 3234,
+   "wall_s": 3.34948,
+   "first_token_s": 3.3494,
+   "wall_tok_s": 582.492,
+   "engine_tok_s": 603.278,
+   "sm_mhz_after": 2782,
+   "mem_mhz_after": 15801
+  },
+  {
+   "repetition": 1,
+   "test": "pp16384",
+   "depth_tokens": 16384,
+   "prompt_tokens": 15435,
+   "reused_tokens": 0,
+   "prompt_ms": 9159,
+   "wall_s": 10.3811,
+   "first_token_s": 9.21151,
+   "wall_tok_s": 1675.62,
+   "engine_tok_s": 1685.23,
+   "sm_mhz_after": 2775,
+   "mem_mhz_after": 15801
+  }
+ ]
+}

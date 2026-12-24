@@ -1,0 +1,100 @@
+{
+ "engine_version": "0.11.0",
+ "commit": "bd6cf5ce60",
+ "build_type": "Release",
+ "cuda_toolkit": "13.5.79",
+ "power_limit": "300 W",
+ "repetitions": 1,
+ "seed": "1",
+ "driver": "621.47",
+ "cuda_driver": "13.5",
+ "gpus": [
+  {
+   "name": "NVIDIA GeForce RTX 5070 Ti",
+   "power_limit_w": 300,
+   "power_max_w": 300,
+   "sm_mhz": 607,
+   "mem_mhz": 15801
+  },
+  {
+   "name": "NVIDIA GeForce GTX 1660 SUPER",
+   "power_limit_w": 125,
+   "power_max_w": 150,
+   "sm_mhz": 300,
+   "mem_mhz": 405
+  }
+ ],
+ "model": "Mistral-5-Nano-variant-MXFP4.basalt",
+ "engine_info": {
+  "batch_slots": "1",
+  "commit": "bd6cf5ce60",
+  "context": "262144",
+  "continuous": "1",
+  "cpu_l3": "0-15",
+  "engine": "0.11.0",
+  "eos_ids": "2",
+  "expert_slots": "1305",
+  "expert_slots_primary": "1305",
+  "gpus": "0000:01:00.0",
+  "kv": "fp8",
+  "logit_bias": "262144",
+  "lookup": "3",
+  "media_cache": "1",
+  "mtp_max": "0",
+  "quant": "MXFP4",
+  "ram_experts_mib": "18302",
+  "slot0_solo": "1",
+  "slot_cache": "1",
+  "solo_any_slot": "1",
+  "spec": "4",
+  "spill_bytes": "29562961920",
+  "spill_experts": "8845",
+  "spill_total": "14848",
+  "text_prompt": "1"
+ },
+ "peer_tier": "",
+ "engine_args": "--model Mistral-5-Nano-variant-MXFP4.basalt --max-context 262144 --gpu 0 --draft-log draft.log",
+ "lossy": [],
+ "summary": [
+  {
+   "test": "pp2048",
+   "tok_s_mean": 127.616,
+   "tok_s_stddev": 0
+  },
+  {
+   "test": "pp16384",
+   "tok_s_mean": 557.407,
+   "tok_s_stddev": 0
+  }
+ ],
+ "results": [
+  {
+   "repetition": 1,
+   "test": "pp2048",
+   "depth_tokens": 2048,
+   "prompt_tokens": 1884,
+   "reused_tokens": 0,
+   "prompt_ms": 14763,
+   "wall_s": 15.1034,
+   "first_token_s": 15.103,
+   "wall_tok_s": 124.743,
+   "engine_tok_s": 127.616,
+   "sm_mhz_after": 600,
+   "mem_mhz_after": 7001
+  },
+  {
+   "repetition": 1,
+   "test": "pp16384",
+   "depth_tokens": 16384,
+   "prompt_tokens": 14856,
+   "reused_tokens": 0,
+   "prompt_ms": 26652,
+   "wall_s": 29.5081,
+   "first_token_s": 26.9844,
+   "wall_tok_s": 550.541,
+   "engine_tok_s": 557.407,
+   "sm_mhz_after": 2782,
+   "mem_mhz_after": 15801
+  }
+ ]
+}

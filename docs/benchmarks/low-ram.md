@@ -119,31 +119,7 @@ measure the card's free memory need it to themselves: run them with `ctest -j1`.
 
 ## Windows
 
-The same PC and packs on Windows 11 (build 26300), driver 621.47, both drives as one Storage Spaces stripe with NTFS. **One short run each**, `basalt-bench --seed 1`. "Basalt" is
-the unmodified `bd6cf5ce6` built with MSVC; SSDamn's CPU kernels come from clang-cl 23.1.7.
-
-| tokens per second | Basalt | SSDamn `--low-ram` |
-|---|---:|---:|
-| **DeepSeek-V4.1-Flash**, `--resident-budget-gib 41`, direct path: conversation | 12.8 | 35.9 |
-| essay | not run | 38.6 |
-| reading a 2K prompt | 47 | 593 |
-| reading a 16K prompt | not run | 1,562 |
-| **Mistral 5 Nano**, 28 GiB of RAM free: conversation | 20.9 | 88.9 |
-| essay | stopped: RAM low | 99.1 |
-| reading a 2K prompt | 128 | 1,434 |
-| reading a 16K prompt | 557 | 6,519 |
-| **Mistral 5 Nano**, 12 GiB free: conversation | not run | 46.3 |
-| essay | not run | 54.6 |
-| reading a 2K prompt | not run | 1,067 |
-| reading a 16K prompt | not run | 5,082 |
-
-Basalt sized itself (no budget given) and left 0.1 GiB of RAM free with DeepSeek. The Mistral PCs are simulated by locking RAM, as [on Linux](low-ram-mistral5.md).
-DeepSeek is slower than on Linux mostly because Windows lets the card hold 41 GiB of RAM where Linux held 50: more experts come from the drives.
-
-`--diag-check-experts` after those runs: 5,760, 8,178 and 3,299 experts, 0 differ. 20 short questions: 19 right with DeepSeek (the same one wrong as on Linux), 20 with
-Mistral 5 Nano. Three codes hidden in texts of 72,000 and 73,000 tokens: all right. While another program filled the card past its 16 GB, 3,947 batches
-of three experts each were read through the window: 0 wrong, and nothing written into the other program's memory. Of the test suite, six parity tests that compare
-with values frozen on Linux fail, in the unmodified Basalt too.
+The same PC and packs on Windows 11 write 37 to 39 tok/s with DeepSeek: [Windows benchmarks](windows.md).
 
 ## Run it yourself
 

@@ -55,7 +55,8 @@ The build fetches nothing. The ggml and llama.cpp parts Basalt uses (quantizatio
 
 ## The generator
 
-The release preset uses Ninja on Linux and Visual Studio on Windows. Its two steps also run alone, and take options:
+The release preset uses Ninja on Linux and Visual Studio on Windows, where the `ninja` preset is the faster one
+([platforms](platforms.md#building-on-windows)). Its two steps also run alone, and take options:
 
 ```sh
 cmake --preset release -DBASALT_MODELS=qwen4exp -DBUILD_TESTING=ON

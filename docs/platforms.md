@@ -174,7 +174,7 @@ export LD_LIBRARY_PATH="$(dirname "$(ls /usr/lib/wsl/drivers/nv_dispi.inf_amd64_
 - A display-attached GPU can hit the driver's timeout (TDR). Raise `TdrDelay` under `HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers`.
 - A card that drives the desktop has VRAM that moves between starts, so greedy output can differ run to run. Pin `expert-cache` and raise
   `vram-reserve-mib` for reproducible output.
-- Quality is not measured on Windows, and there are no headline benchmark numbers for it. Report Windows problems as issues labelled `windows`.
+- Quality is not measured on Windows. SSDamn's speeds with little RAM there: [Windows benchmarks](benchmarks/windows.md). Report Windows problems as issues labelled `windows`.
 - CI has no card, so it never runs a `gpu`-labelled test and sees none of the ones that fail everywhere. On the Windows-on-Arm machine
   the archive is built for, the CPU suite passes in full, and the GPU suite's failures are these: three tests weigh output against
   hashes recorded on another machine from inputs drawn with `std::normal_distribution`, whose numbers belong to the standard
@@ -205,14 +205,19 @@ cmake --preset release -T "cuda=<path>"
 cmake --build --preset release
 ```
 
-A Ninja build runs from a Developer command prompt for the architecture being built (or after `vcvarsall.bat x64`,
+Visual Studio compiles the libraries side by side but the CUDA files of one library one after another, so the largest of
+them keeps the build waiting. A Ninja build runs one compile a CPU thread and needs no Visual Studio integration of CUDA. It runs from a Developer
+command prompt for the architecture being built ("x64 Native Tools Command Prompt for VS 2022", or after `vcvarsall.bat x64`,
 `vcvarsall.bat arm64` on an Arm64 machine):
 
 ```bat
-cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
-cmake --build build
+cmake --preset ninja -DBUILD_TESTING=ON
+cmake --build --preset ninja
 ctest --test-dir build -L cpu -j 8 --output-on-failure
 ```
+
+The preset names MSVC as the compiler. By hand (`-G Ninja`), add `-DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=cl` when LLVM is on `PATH`: CMake
+otherwise takes `clang.exe` for the C files and stops at the mix.
 
 Run configure and build with the same console code page and compiler language. If a previous build printed
 `/showIncludes` lines and `ninja -C build -t deps` shows zero dependencies for C++ objects, reconfigure and run

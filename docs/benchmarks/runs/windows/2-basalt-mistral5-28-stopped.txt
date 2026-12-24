@@ -1,0 +1,7 @@
+basalt-bench: starting basalt.exe (log: engine.log)
+basalt-bench: engine: warning: 8642 experts on SSD (26.9 GiB) · free 26.9 GiB RAM, or --gpu 0,1 --gpu-mode peer
+basalt-bench: loading 25.1 GiB
+basalt-bench: loading weights 25.1 / 25.1 GiB done (3 s)
+basalt-bench: engine ready in 8 s
+  run 1 conv    20.9 tok/s, 1200 tokens
+basalt-bench: error: prose (run 1): ERR RAM low (1484 MiB free < 2048 MiB guard): request stopped; lower --resident-budget-gib

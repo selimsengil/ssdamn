@@ -1,0 +1,186 @@
+{
+ "engine_version": "0.11.0",
+ "commit": "2c7744aa25",
+ "build_type": "Release",
+ "cuda_toolkit": "13.5.79",
+ "power_limit": "300 W",
+ "repetitions": 1,
+ "seed": "1",
+ "driver": "621.47",
+ "cuda_driver": "13.5",
+ "gpus": [
+  {
+   "name": "NVIDIA GeForce RTX 5070 Ti",
+   "power_limit_w": 300,
+   "power_max_w": 300,
+   "sm_mhz": 1260,
+   "mem_mhz": 15801
+  },
+  {
+   "name": "NVIDIA GeForce GTX 1660 SUPER",
+   "power_limit_w": 125,
+   "power_max_w": 150,
+   "sm_mhz": 300,
+   "mem_mhz": 405
+  }
+ ],
+ "model": "Mistral-5-Nano-variant-MXFP4.basalt",
+ "engine_info": {
+  "batch_slots": "1",
+  "commit": "2c7744aa25-dirty",
+  "context": "262144",
+  "continuous": "1",
+  "cpu_l3": "0-15",
+  "engine": "0.11.0",
+  "eos_ids": "2",
+  "expert_slots": "2233",
+  "expert_slots_primary": "2233",
+  "gpus": "0000:01:00.0",
+  "kv": "fp8",
+  "logit_bias": "262144",
+  "lookup": "3",
+  "media_cache": "1",
+  "mtp_max": "0",
+  "quant": "MXFP4",
+  "ram_experts_mib": "19966",
+  "slot0_solo": "1",
+  "slot_cache": "1",
+  "solo_any_slot": "1",
+  "spec": "4",
+  "spill_bytes": "28399828992",
+  "spill_experts": "8497",
+  "spill_total": "14848",
+  "text_prompt": "1"
+ },
+ "peer_tier": "",
+ "engine_args": "--model Mistral-5-Nano-variant-MXFP4.basalt --max-context 262144 --low-ram --diag-check-experts --gpu 0 --draft-log draft.log",
+ "lossy": [],
+ "summary": [
+  {
+   "test": "pp2048",
+   "tok_s_mean": 1381.23,
+   "tok_s_stddev": 0
+  },
+  {
+   "test": "pp16384",
+   "tok_s_mean": 6553.15,
+   "tok_s_stddev": 0
+  },
+  {
+   "test": "tg conv",
+   "tok_s_mean": 84.4761,
+   "tok_s_stddev": 0,
+   "accept_pct_mean": 62.5173,
+   "draft_len_mean": 0.966578
+  },
+  {
+   "test": "tg prose",
+   "tok_s_mean": 99.2215,
+   "tok_s_stddev": 0,
+   "accept_pct_mean": 56.2092,
+   "draft_len_mean": 0.996094
+  }
+ ],
+ "results": [
+  {
+   "repetition": 1,
+   "test": "tg conv",
+   "tok_s": 84.4761,
+   "tokens": 1200,
+   "decode_ms": 14205.2,
+   "drafted": 723,
+   "accepted": 452,
+   "acceptance_pct": 62.5173,
+   "tokens_per_pass": 1.60428,
+   "mean_draft_len": 0.966578,
+   "finish": "length",
+   "hit_pct": 61.5538,
+   "hits": 211009,
+   "lookups": 342804,
+   "windows": 748,
+   "mean_t": 1.96658,
+   "tokens_per_window": 1.60428,
+   "ms_per_window": 18.9909,
+   "passes_per_s": 52.6568,
+   "mix_verify_ms": 16.1281,
+   "verify_ms_by_t": {
+    "1": 11.242,
+    "2": 15.596,
+    "3": 23.286,
+    "4": 33.973
+   },
+   "window_share_by_t": {
+    "1": 0.226846,
+    "2": 0.605369,
+    "3": 0.146309,
+    "4": 0.0214765
+   },
+   "sm_mhz_after": 2775,
+   "mem_mhz_after": 15801
+  },
+  {
+   "repetition": 1,
+   "test": "tg prose",
+   "tok_s": 99.2215,
+   "tokens": 1198,
+   "decode_ms": 12074,
+   "drafted": 765,
+   "accepted": 430,
+   "acceptance_pct": 56.2092,
+   "tokens_per_pass": 1.5599,
+   "mean_draft_len": 0.996094,
+   "finish": "stop",
+   "hit_pct": 71.5392,
+   "hits": 239177,
+   "lookups": 334330,
+   "windows": 768,
+   "mean_t": 1.99609,
+   "tokens_per_window": 1.5599,
+   "ms_per_window": 15.7214,
+   "passes_per_s": 63.6078,
+   "mix_verify_ms": 13.1477,
+   "verify_ms_by_t": {
+    "1": 9.866,
+    "2": 13.398,
+    "3": 15.915,
+    "4": 19.617
+   },
+   "window_share_by_t": {
+    "1": 0.208661,
+    "2": 0.607612,
+    "3": 0.177165,
+    "4": 0.00656168
+   },
+   "sm_mhz_after": 2775,
+   "mem_mhz_after": 15801
+  },
+  {
+   "repetition": 1,
+   "test": "pp2048",
+   "depth_tokens": 2048,
+   "prompt_tokens": 1884,
+   "reused_tokens": 0,
+   "prompt_ms": 1364,
+   "wall_s": 1.58866,
+   "first_token_s": 1.58858,
+   "wall_tok_s": 1185.97,
+   "engine_tok_s": 1381.23,
+   "sm_mhz_after": 2775,
+   "mem_mhz_after": 15801
+  },
+  {
+   "repetition": 1,
+   "test": "pp16384",
+   "depth_tokens": 16384,
+   "prompt_tokens": 14856,
+   "reused_tokens": 0,
+   "prompt_ms": 2267,
+   "wall_s": 3.11776,
+   "first_token_s": 2.48838,
+   "wall_tok_s": 5970.16,
+   "engine_tok_s": 6553.15,
+   "sm_mhz_after": 2782,
+   "mem_mhz_after": 15801
+  }
+ ]
+}
