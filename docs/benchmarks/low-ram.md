@@ -81,7 +81,8 @@ Smaller experts mean more of them in memory, so the pack matters as much as the 
 **The answers.** 20 short questions with one right answer (arithmetic, logic, four Python functions that are run, Turkish, JSON, a tool call): 19 of 20 with
 Basalt, with `--low-ram` and with `--low-ram --drive-map`, and the same one wrong. This is a smoke test, not a quality score; no KLD was measured.
 
-**Tests.** Basalt's test suite and a new test of every way an expert reaches a window (`expert_tier_refill_test`).
+**Tests.** Basalt's test suite for this build and a new test of every way an expert reaches a window (`expert_tier_refill_test`) pass on this PC. The tests that
+measure the card's free memory need it to themselves: run them with `ctest -j1`.
 
 ## Run it yourself
 
