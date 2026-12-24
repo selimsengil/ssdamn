@@ -343,12 +343,13 @@ bool pin_reaches_cma(uint64_t bytes) {
 namespace {
 constexpr uint64_t kNvmlHeadroom = 512ull << 20;
 constexpr uint64_t kNvmlPinRatio = 24;
+constexpr uint64_t kNvmlPinRatioAlone = 40;   // one card held 41 GiB with 1.2 GiB free above the headroom
 
 uint64_t host_vmm_cap(uint64_t budget, bool shared) {
     const uint64_t total_ram = platform::total_physical_memory();
     const uint64_t safety =
         shared ? (total_ram > 0 ? std::clamp<uint64_t>(total_ram / 12, 2ull << 30, 16ull << 30) : (4ull << 30))
-               : (3072ull << 20);
+               : (1024ull << 20);
     return budget > safety ? budget - safety : 0;
 }
 
@@ -488,8 +489,8 @@ bool RamAllocation::allocate(uint64_t bytes, bool pin, bool huge, bool all_devic
             const auto track_name = [&]() -> std::string {
                 return shared ? "shared" : ("CUDA" + std::to_string(cur_dev));
             };
-            const auto vram_cap_from = [](uint64_t nvml_vf, uint64_t cuda_vf, bool has_nvml) -> uint64_t {
-                if (has_nvml) return nvml_vf > kNvmlHeadroom ? (nvml_vf - kNvmlHeadroom) * kNvmlPinRatio : 0;
+            const auto vram_cap_from = [ratio = shared ? kNvmlPinRatio : kNvmlPinRatioAlone](uint64_t nvml_vf, uint64_t cuda_vf, bool has_nvml) -> uint64_t {
+                if (has_nvml) return nvml_vf > kNvmlHeadroom ? (nvml_vf - kNvmlHeadroom) * ratio : 0;
                 constexpr uint64_t kCudaHeadroom = 256ull << 20;
                 return cuda_vf > kCudaHeadroom ? (cuda_vf - kCudaHeadroom) * 64ull : 0;
             };
