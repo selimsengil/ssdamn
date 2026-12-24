@@ -14,7 +14,7 @@ Speeds: [benchmarks](benchmarks/low-ram.md).
 ## Start
 
 ```sh
-bin/pumice serve PACK.basalt --low-ram --resident-budget-gib 50
+bin/ssdamn serve PACK.basalt --low-ram --resident-budget-gib 50
 ```
 
 `--resident-budget-gib` is the RAM the experts may take. More is faster. Leave about 10 GiB of the machine's RAM for the system
@@ -24,7 +24,7 @@ With the direct path:
 
 ```sh
 sudo tools/direct/setup.sh PACK.basalt pack.map
-bin/pumice serve PACK.basalt --low-ram --resident-budget-gib 50 --drive-map pack.map
+bin/ssdamn serve PACK.basalt --low-ram --resident-budget-gib 50 --drive-map pack.map
 ```
 
 The start line says which path is in use: `file experts go from the drives to the card: 196 MiB`. When something is missing,

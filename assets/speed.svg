@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 222" width="720" role="img" aria-label="DeepSeek-V4.1-Flash writing speed: Basalt  28, Pumice --low-ram 53, Pumice --low-ram --drive-map 57 tokens per second">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 222" width="720" role="img" aria-label="DeepSeek-V4.1-Flash writing speed: Basalt  28, SSDamn --low-ram 53, SSDamn --low-ram --drive-map 57 tokens per second">
 <style>text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;fill:#191919}.h{font-size:17px;font-weight:600}.t{font-size:14px;font-weight:600}.s{font-size:12px;fill:#666}.v{font-size:15px;font-weight:600}.base{fill:#a3a3a3}.own{fill:#257de0}.a{stroke:#d9d9d9}
 @media (prefers-color-scheme:dark){text{fill:#efefef}.s{fill:#9c9c9c}.base{fill:#6f6f6f}.own{fill:#338ced}.a{stroke:#3a3a3a}}</style>
 <text class="h" x="0" y="18">DeepSeek-V4.1-Flash on 16 GB of VRAM and 64 GB of RAM</text><text class="s" x="0" y="37">Tokens per second while writing, average of three prompts, 3 runs each</text>
-<path class="a" d="M196.5 52V192"/><text class="t" x="0" y="72">Basalt</text><text class="s" x="0" y="88">what Pumice starts from</text><path class="base" d="M196 62h208.3a4 4 0 0 1 4 4v14a4 4 0 0 1 -4 4h-208.3z"/><text class="v" x="416.3" y="78">28</text>
-<text class="t" x="0" y="120">Pumice</text><text class="s" x="0" y="136">--low-ram</text><path class="own" d="M196 110h403.0a4 4 0 0 1 4 4v14a4 4 0 0 1 -4 4h-403.0z"/><text class="v" x="611.0" y="126">53</text>
-<text class="t" x="0" y="168">Pumice</text><text class="s" x="0" y="184">--low-ram --drive-map</text><path class="own" d="M196 158h429.3a4 4 0 0 1 4 4v14a4 4 0 0 1 -4 4h-429.3z"/><text class="v" x="637.3" y="174">57</text>
+<path class="a" d="M196.5 52V192"/><text class="t" x="0" y="72">Basalt</text><text class="s" x="0" y="88">what SSDamn starts from</text><path class="base" d="M196 62h208.3a4 4 0 0 1 4 4v14a4 4 0 0 1 -4 4h-208.3z"/><text class="v" x="416.3" y="78">28</text>
+<text class="t" x="0" y="120">SSDamn</text><text class="s" x="0" y="136">--low-ram</text><path class="own" d="M196 110h403.0a4 4 0 0 1 4 4v14a4 4 0 0 1 -4 4h-403.0z"/><text class="v" x="611.0" y="126">53</text>
+<text class="t" x="0" y="168">SSDamn</text><text class="s" x="0" y="184">--low-ram --drive-map</text><path class="own" d="M196 158h429.3a4 4 0 0 1 4 4v14a4 4 0 0 1 -4 4h-429.3z"/><text class="v" x="637.3" y="174">57</text>
 </svg>

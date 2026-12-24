@@ -1,16 +1,16 @@
-<p align="center"><img src="assets/pumice-mark.svg" width="112" alt=""></p>
-<h1 align="center">Pumice</h1>
-<p align="center"><b>DeepSeek-V4.1-Flash on a gaming PC: one 16 GB card and 64 GB of RAM.</b></p>
+<p align="center"><img src="assets/ssdamn-mark.svg" width="112" alt=""></p>
+<h1 align="center">SSDamn</h1>
+<p align="center"><b>DeepSeek-V4.1-Flash on a gaming PC: one 16 GB card, 64 GB of RAM, and the rest straight from the SSD.</b></p>
 
-Pumice runs a mixture-of-experts model that is much larger than your memory. The experts that fit neither the card nor RAM stay on the
-SSD, and Pumice keeps the card, the RAM, the CPU and the drives busy at the same time to fetch them.
+SSDamn runs a mixture-of-experts model that is much larger than your memory. The experts that fit neither the card nor RAM stay on the
+SSD, and SSDamn keeps the card, the RAM, the CPU and the drives busy at the same time to fetch them.
 
 It is [Basalt](https://github.com/jesdga95/basalt) by Jesús Gulfo and its contributors, with a new decode path for PCs that run out of
 RAM. Everything else is Basalt's work: the engine, the kernels, the server, the console and the pack format.
 
-<p align="center"><img src="assets/speed.svg" width="720" alt="Tokens per second while writing: Basalt 28, Pumice with --low-ram 53, with --low-ram --drive-map 57"></p>
+<p align="center"><img src="assets/speed.svg" width="720" alt="Tokens per second while writing: Basalt 28, SSDamn with --low-ram 53, with --low-ram --drive-map 57"></p>
 
-| tokens per second | Basalt | Pumice `--low-ram` | Pumice `--low-ram --drive-map` |
+| tokens per second | Basalt | SSDamn `--low-ram` | SSDamn `--low-ram --drive-map` |
 |---|---:|---:|---:|
 | Conversation | 22.7 | 45.4 | 48.0 |
 | Essay | 24.7 | 47.8 | 52.0 |
@@ -45,7 +45,7 @@ drive with room for the pack. The direct path also needs the Vulkan headers when
 
 ```sh
 git clone @@REPO@@
-cd pumice
+cd ssdamn
 cmake --preset release -DBASALT_MODELS=deepseek41
 cmake --build --preset release
 ```
@@ -65,11 +65,11 @@ API and a web console on <http://127.0.0.1:8080>. `DIRECT=0 tools/low-ram.sh ...
 > The direct path loads a kernel module and gives your user read access to the raw drives the pack is on. Read
 > [what that means](docs/low-ram.md#what-the-direct-path-needs) first, and do not use it on a shared machine.
 
-All of Basalt's commands, configuration and API are unchanged (`bin/pumice` and `bin/basalt` are the same program): [documentation](docs/running.md),
+All of Basalt's commands, configuration and API are unchanged (`bin/ssdamn` and `bin/basalt` are the same program): [documentation](docs/running.md),
 [configuration](docs/configuration/index.md), [API](docs/api.md).
 
 <details>
-<summary>The other models: everything Basalt runs, Pumice runs the same way</summary>
+<summary>The other models: everything Basalt runs, SSDamn runs the same way</summary>
 
 Build with their names in `-DBASALT_MODELS` ([building](docs/building.md)). `--low-ram` is for DeepSeek-V4.1-Flash only so far.
 
@@ -101,14 +101,14 @@ Problems with `--low-ram` or the direct path belong here, not in Basalt's issues
 ## Credits
 
 - [Basalt](https://github.com/jesdga95/basalt) (MIT), by Jesús Gulfo and [its contributors](https://github.com/jesdga95/basalt/graphs/contributors). The git history here is theirs up to
-  commit [`cf65943e9`](https://github.com/jesdga95/basalt/commit/cf65943e9). If Pumice is useful to you, please
+  commit [`cf65943e9`](https://github.com/jesdga95/basalt/commit/cf65943e9). If SSDamn is useful to you, please
   [support Basalt](https://github.com/sponsors/jesdga95).
 - What Basalt builds on: [Strata](https://github.com/Niko1221/Strata), [Infernix](https://github.com/Wallawalla47/Infernix),
   [ggml and llama.cpp](https://github.com/ggml-org/llama.cpp), [NInfer](https://github.com/Neroued/ninfer) and others, in [THIRD_PARTY_LICENSES](THIRD_PARTY_LICENSES).
 - [DeepSeek](https://huggingface.co/deepseek-ai) for the model and [ISTA-DASLab](https://huggingface.co/ISTA-DASLab) for the GSQ-RCO quantization.
 - The low-RAM work was designed, written and measured with [Claude Code](https://claude.com/claude-code).
 
-Pumice is an independent project. It is not affiliated with or endorsed by Basalt, DeepSeek, ISTA-DASLab or NVIDIA.
+SSDamn is an independent project. It is not affiliated with or endorsed by Basalt, DeepSeek, ISTA-DASLab or NVIDIA.
 
 ## License
 

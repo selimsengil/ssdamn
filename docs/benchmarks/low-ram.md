@@ -2,7 +2,7 @@
 
 What [`--low-ram`](../low-ram.md) and `--drive-map` bring on a PC whose memory holds 45% of the model's experts.
 
-| tokens per second | Basalt | Pumice `--low-ram` | Pumice `--low-ram --drive-map` |
+| tokens per second | Basalt | SSDamn `--low-ram` | SSDamn `--low-ram --drive-map` |
 |---|---:|---:|---:|
 | Conversation | 22.7 | 45.4 | 48.0 |
 | Essay | 24.7 | 47.8 | 52.0 |
@@ -10,7 +10,7 @@ What [`--low-ram`](../low-ram.md) and `--drive-map` bring on a PC whose memory h
 | **Average of the three** | **27.7** | **53.2** | **56.6** |
 | Reading a 16K prompt | 1,066 | 1,079 | 1,094 |
 
-Tokens per second, mean of 3 runs per engine. "Basalt" is the unmodified commit Pumice starts from, `cf65943e9` (0.10.0 and later).
+Tokens per second, mean of 3 runs per engine. "Basalt" is the unmodified commit SSDamn starts from, `cf65943e9` (0.10.0 and later).
 The average of the three texts varies by at most 0.5 tok/s (standard deviation) between runs of one engine.
 
 ## Every run
@@ -20,14 +20,14 @@ In the order they ran. The files are `basalt-bench`'s own JSON, with folder name
 | Run | Engine | Conversation | Essay | JSON | Average | 16K prompt | Tokens per pass (conv, essay, JSON) |
 |---:|---|---:|---:|---:|---:|---:|---|
 | [1](runs/1-basalt.json) | Basalt | 22.4 | 24.1 | 36.0 | 27.5 | 1,055 | 1.68, 1.40, 5.93 |
-| [2](runs/2-low-ram.json) | Pumice `--low-ram` | 43.3 | 48.8 | 66.4 | 52.8 | 1,072 | 1.77, 1.53, 5.84 |
-| [3](runs/3-drive-map.json) | Pumice `--low-ram --drive-map` | 48.2 | 52.8 | 69.7 | 56.9 | 1,088 | 2.12, 1.69, 5.98 |
-| [4](runs/4-drive-map.json) | Pumice `--low-ram --drive-map` | 47.1 | 51.5 | 70.2 | 56.3 | 1,062 | 2.37, 1.66, 6.22 |
-| [5](runs/5-low-ram.json) | Pumice `--low-ram` | 46.9 | 48.0 | 66.2 | 53.7 | 1,084 | 1.91, 1.56, 5.53 |
+| [2](runs/2-low-ram.json) | SSDamn `--low-ram` | 43.3 | 48.8 | 66.4 | 52.8 | 1,072 | 1.77, 1.53, 5.84 |
+| [3](runs/3-drive-map.json) | SSDamn `--low-ram --drive-map` | 48.2 | 52.8 | 69.7 | 56.9 | 1,088 | 2.12, 1.69, 5.98 |
+| [4](runs/4-drive-map.json) | SSDamn `--low-ram --drive-map` | 47.1 | 51.5 | 70.2 | 56.3 | 1,062 | 2.37, 1.66, 6.22 |
+| [5](runs/5-low-ram.json) | SSDamn `--low-ram` | 46.9 | 48.0 | 66.2 | 53.7 | 1,084 | 1.91, 1.56, 5.53 |
 | [6](runs/6-basalt.json) | Basalt | 22.8 | 24.7 | 36.0 | 27.8 | 1,057 | 1.78, 1.41, 5.99 |
 | [7](runs/7-basalt.json) | Basalt | 22.9 | 25.1 | 35.5 | 27.9 | 1,086 | 1.63, 1.39, 5.60 |
-| [8](runs/8-low-ram.json) | Pumice `--low-ram` | 46.0 | 46.5 | 66.5 | 53.0 | 1,081 | 1.98, 1.45, 5.93 |
-| [9](runs/9-drive-map.json) | Pumice `--low-ram --drive-map` | 48.6 | 51.6 | 69.9 | 56.7 | 1,133 | 2.18, 1.63, 5.98 |
+| [8](runs/8-low-ram.json) | SSDamn `--low-ram` | 46.0 | 46.5 | 66.5 | 53.0 | 1,081 | 1.98, 1.45, 5.93 |
+| [9](runs/9-drive-map.json) | SSDamn `--low-ram --drive-map` | 48.6 | 51.6 | 69.9 | 56.7 | 1,133 | 2.18, 1.63, 5.98 |
 
 Tokens per pass is the luck and skill of the drafter: higher means more tokens per step. The prompts, the seed and the settings are the same for all, but
 the text a run writes is not, because placement changes rounding. This is why single runs differ, and why the table shows means.

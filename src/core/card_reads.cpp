@@ -206,7 +206,7 @@ bool CardReads::open(const std::string& map, int pack_fd, uint64_t bytes, std::s
     uint64_t head[3] = {};   // pieces, the pack's bytes, drives
     char path[kMostDisks][64] = {};
     struct stat pack{};
-    bool ok = f && std::fread(magic, 1, 8, f) == 8 && std::memcmp(magic, "PUMICE01", 8) == 0 && std::fread(head, 8, 3, f) == 3 && head[2] >= 1 &&
+    bool ok = f && std::fread(magic, 1, 8, f) == 8 && std::memcmp(magic, "SSDAMN01", 8) == 0 && std::fread(head, 8, 3, f) == 3 && head[2] >= 1 &&
               head[2] <= kMostDisks && std::fread(path, 64, head[2], f) == head[2] && fstat(pack_fd, &pack) == 0 && (uint64_t) pack.st_size == head[1] &&
               head[0] <= head[1] / 512 + 1;
     if (ok) {

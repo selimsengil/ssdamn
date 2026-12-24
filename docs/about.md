@@ -1,6 +1,6 @@
 # About
 
-[Pumice](../README.md) is Basalt with a decode path for PCs whose RAM cannot hold a model's experts ([low RAM](low-ram.md)). It is a project of its own, not run by Basalt's
+[SSDamn](../README.md) is Basalt with a decode path for PCs whose RAM cannot hold a model's experts ([low RAM](low-ram.md)). It is a project of its own, not run by Basalt's
 authors. The rest of this page is Basalt's.
 
 ## What is Basalt

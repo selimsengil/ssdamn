@@ -206,7 +206,7 @@ target_include_directories(serve_shared PRIVATE ${CMAKE_BINARY_DIR}/stamp ${CMAK
 add_dependencies(basalt git_stamp)          # `basalt --version` names the commit
 # the project's own name for the same program; every command, config and pack stays Basalt's
 if(UNIX)
-  add_custom_command(TARGET basalt POST_BUILD COMMAND ${CMAKE_COMMAND} -E create_symlink basalt $<TARGET_FILE_DIR:basalt>/pumice)
+  add_custom_command(TARGET basalt POST_BUILD COMMAND ${CMAKE_COMMAND} -E create_symlink basalt $<TARGET_FILE_DIR:basalt>/ssdamn)
 endif()
 target_include_directories(basalt PRIVATE ${CMAKE_BINARY_DIR}/stamp)
 target_include_directories(basalt_bench_objects PRIVATE ${CMAKE_BINARY_DIR}/stamp ${CMAKE_BINARY_DIR}/generated)

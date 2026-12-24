@@ -1,6 +1,6 @@
-# Contributing to Pumice
+# Contributing to SSDamn
 
-Pumice is Basalt plus a decode path for PCs that cannot hold a mixture-of-experts model in memory. It stays small on purpose, so
+SSDamn is Basalt plus a decode path for PCs that cannot hold a mixture-of-experts model in memory. It stays small on purpose, so
 new Basalt versions can be merged.
 
 ## Where does it belong?

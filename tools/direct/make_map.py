@@ -147,7 +147,7 @@ def main():
         if os.pread(raw[d], n, at) != os.pread(fd, n, file):
             fail(f"the drive's bytes at {drives[d]}:{at} are not the pack's at {file}")
     with open(out, "wb") as f:
-        f.write(struct.pack("<8sQQQ", b"PUMICE01", len(rows), info.st_size, len(drives)))
+        f.write(struct.pack("<8sQQQ", b"SSDAMN01", len(rows), info.st_size, len(drives)))
         for d in drives:
             f.write(("/dev/" + d).encode().ljust(64, b"\0"))
         f.write(b"".join(struct.pack("<QQQQ", *r) for r in rows))
