@@ -13,18 +13,18 @@ new Basalt versions can be merged.
 ## A good report
 
 The command, the start lines of the log (`expert homes ...`, `fetch scratch ...`, any `warning:`), the lines beginning with
-`TIER final` from the end, the card, CPU, RAM, drives, kernel, driver and file system. A run with `--diag-check-experts` says whether the experts in memory
+`TIER final` from the end, the card, CPU, RAM, drives, driver, file system and the Linux kernel or Windows version. A run with `--diag-check-experts` says whether the experts in memory
 still match the file.
 
 ## Speed numbers
 
 Runs from other PCs are the most useful contribution: only one has been measured. RTX 40 and 30 cards and single drives have only been estimated or never run. Use `basalt-bench`, as in
-[the benchmarks](docs/benchmarks/low-ram.md), at least two runs with and two without the change, in alternating order, and attach
+[the benchmarks](docs/benchmarks/low-ram.md) (on Windows [these](docs/benchmarks/windows.md)), at least two runs with and two without the change, in alternating order, and attach
 the JSON. State the power limit and the pack.
 
 ## Code
 
-- The low-RAM code is in `src/core/expert_tier_low_ram.cpp`, `src/core/card_reads.cpp` and `tools/direct`. Everything outside runs as Basalt does while `--low-ram`
+- The low-RAM code is in `src/core/expert_tier_low_ram.cpp`, `src/core/card_reads*.cpp`, `src/core/card_window.cpp` and `tools/direct`. Everything outside runs as Basalt does while `--low-ram`
   is off; keep it so.
 - No change to the weights or to which experts the router picks.
 - A change to how experts reach the card comes with a case in `tests/core/expert_tier_refill_test.cpp`: the bytes must be the pack's.
