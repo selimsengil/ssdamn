@@ -6,7 +6,8 @@ benchmarked. CI builds all four and runs the CPU tests on each. The GPU tests an
 
 The main card is this build's Blackwell (sm_120 on x86-64, sm_121 on Arm64), with one exception in the multi-GPU tier: when built with `-DPEER_ADA=ON` or `-DPEER_AMPERE=ON`, a second card of sm_89 (Ada) or sm_86 / sm_80 (Ampere) can be a Flash-Next, GLM-5.3-Flash, DeepSeek or Hy4-flash peer that holds and
 computes experts (`gpu-mode peer`, [GPUs](configuration/gpus.md#an-older-peer-card)); every other path and every other
-architecture is Blackwell-only.
+architecture is Blackwell-only. DeepSeek-V4.1-Flash can also be built for an RTX 40 or 30 series main card, which is
+experimental ([low RAM](low-ram.md#rtx-40-and-30-series)).
 
 | | Linux | Windows | Linux Arm64 | Windows Arm64 |
 | --- | --- | --- | --- | --- |

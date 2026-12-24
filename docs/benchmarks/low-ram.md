@@ -42,7 +42,7 @@ the text a run writes is not, because placement changes rounding. This is why si
 | Drives | two KIOXIA Exceria Pro G2 (PCIe 5.0 x4 each), dm-striped in 256 KB chunks, ntfs3, mounted read-only |
 | System | CachyOS, Linux 7.4.0, CUDA 13.5.79, PCIe ASPM policy `performance` |
 
-One slower drive will do worse: about 8 to 10% of the experts a window asks for come from the drives.
+One slower drive will do worse: about 8 to 10% of the experts a window asks for come from the drives. Estimates: [which drives](../low-ram.md#which-drives).
 
 ## The pack
 

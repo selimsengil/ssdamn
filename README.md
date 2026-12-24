@@ -40,7 +40,7 @@ The weights and the model's own choice of experts are untouched. How it works, w
 
 ## Quick start
 
-You need an NVIDIA Blackwell card (RTX 50 series), the R580 driver or newer, CUDA 13, CMake 3.30+, Ninja, GCC 13+, and a fast NVMe
+You need an RTX 50 series card (NVIDIA Blackwell; [RTX 40 and 30 series](docs/low-ram.md#rtx-40-and-30-series) build too, untested on real cards), the R580 driver or newer, CUDA 13, CMake 3.30+, Ninja, GCC 13+, and a fast NVMe
 drive with room for the pack. The direct path also needs the Vulkan headers when you build, the kernel headers and `setfacl`.
 
 ```sh
@@ -93,7 +93,8 @@ Build with their names in `-DBASALT_MODELS` ([building](docs/building.md)). `--l
 ## Status
 
 Early. The speeds come from one PC and one pack. The direct path is tested on Linux 7.4 with ntfs3 on two striped drives. `--low-ram` is written for
-Windows too but was not measured there in this version. Runs from other PCs are very welcome: [contributing](CONTRIBUTING.md).
+Windows too but was not measured there in this version. The builds for RTX 40 and 30 cards have never run on one.
+One PCIe 5.0 drive instead of two should give about 47 tok/s, a PCIe 4.0 drive about 35: [estimates](docs/low-ram.md#which-drives), not measurements. Runs from other PCs are very welcome: [contributing](CONTRIBUTING.md).
 
 Problems with `--low-ram` or the direct path belong here, not in Basalt's issues.
 

@@ -143,6 +143,17 @@ cmake -S . -B build -DBASALT_MODELS=ernie55                   # ERNIE-5.5-Flash 
 cmake -S . -B build "-DBASALT_MODELS=qwen4exp;deepseek41"     # a list; quote the semicolon
 ```
 
+## An RTX 40 or 30 series card
+
+A build is for one compute capability, 12.0 by default. DeepSeek-V4.1-Flash also builds for an older main card:
+
+```sh
+cmake --preset release -DBASALT_MODELS=deepseek41 -DCMAKE_CUDA_ARCHITECTURES=89    # RTX 40 series
+cmake --preset release -DBASALT_MODELS=deepseek41 -DCMAKE_CUDA_ARCHITECTURES=86    # RTX 30 series
+```
+
+**Experimental: no such card has run it.** What was checked, and what these builds leave out: [low RAM](low-ram.md#rtx-40-and-30-series).
+
 For single-configuration generators, Basalt defaults to `Release` when no build type is set. Pass `-DCMAKE_BUILD_TYPE=Debug` to build with debug settings.
 
 An unknown id or an empty value stops the configure and names the valid ids. A pack of a model the build left out fails at load with

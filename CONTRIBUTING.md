@@ -18,7 +18,7 @@ still match the file.
 
 ## Speed numbers
 
-Runs from other PCs are the most useful contribution: only one has been measured. Use `basalt-bench`, as in
+Runs from other PCs are the most useful contribution: only one has been measured. RTX 40 and 30 cards and single drives have only been estimated or never run. Use `basalt-bench`, as in
 [the benchmarks](docs/benchmarks/low-ram.md), at least two runs with and two without the change, in alternating order, and attach
 the JSON. State the power limit and the pack.
 

@@ -56,6 +56,48 @@ pack while the engine runs.
 If the drives or the card sleep between reads, PCIe power saving costs a little: `echo performance | sudo tee
 /sys/module/pcie_aspm/parameters/policy` gained about 1% here.
 
+## Which drives
+
+Only a pair of PCIe 5.0 drives in a stripe was measured. The other rows are **estimates**: the engine ran on that pair with every read slowed to
+what one such drive would do. The same method put the pair itself at 55 where it really does 56. Real drives differ, above all in small random
+reads.
+
+| Drives | tok/s |
+|---|---:|
+| two PCIe 5.0 drives, striped | 56 (measured) |
+| one PCIe 5.0 drive | about 47 |
+| one PCIe 4.0 drive, 7 GB/s | about 35 |
+| one PCIe 3.0 drive, 3.5 GB/s | about 22 |
+
+With one drive the direct path gained nothing in this estimate. Start with `--low-ram` alone (`DIRECT=0 tools/low-ram.sh PACK.basalt`), which needs no root.
+
+## RTX 40 and 30 series
+
+DeepSeek-V4.1-Flash can be built for these cards as the main card. **This is untested on real hardware: it was written and checked on an RTX 50 card,
+and no RTX 40 or 30 card has run it.** Its speed is unknown.
+
+```sh
+cmake --preset release -DBASALT_MODELS=deepseek41 -DCMAKE_CUDA_ARCHITECTURES=89    # RTX 40 series
+cmake --preset release -DBASALT_MODELS=deepseek41 -DCMAKE_CUDA_ARCHITECTURES=86    # RTX 30 series
+cmake --build --preset release
+```
+
+What was checked, with these builds' portable code (PTX) translated for an RTX 5070 Ti:
+
+- The 20 short questions of the [benchmarks](benchmarks/low-ram.md#checks): 19 right with each build, the same score and the same miss as the RTX 50 build.
+- A 24,545-token text with three hidden codes, in the RTX 30 build, and one of 29,000 tokens in the RTX 40 build: all codes right.
+- The parity tests of DeepSeek's kernels (`ds41_ops`, `ds41_dspark`, `ds41_prefill_ffn`, `bf16_gemv`, `router_geometry`) pass.
+
+What to expect:
+
+- These cards lack the small number formats of the RTX 50 series, so those steps run in ordinary arithmetic and take longer. Their bus is PCIe 4.0, half
+  as fast, and `--low-ram` leans on the bus. Expect less than the numbers above.
+- **Packs with MXFP8 weights are refused** at the start, with a message. That includes the 1214 STQ packs. Packs with GGUF-type weights load.
+- One card only, and no other model. The tests are written for the RTX 50 build.
+- The direct path also needs the whole card memory mapped (above). Some RTX 30 cards need a newer VBIOS for that.
+
+If you have such a card, a report is very welcome, working or not: [contributing](../CONTRIBUTING.md).
+
 ## How it works
 
 A decode window of DeepSeek-V4.1-Flash asks for 6 of 384 experts per token in each of 40 layers. On a 16 GB card with 64 GB of RAM the
@@ -85,7 +127,7 @@ was made for `--low-ram` itself.
 
 ## Limits
 
-- DeepSeek-V4.1-Flash, one card, and no other model: they refuse the flag.
+- DeepSeek-V4.1-Flash and one card only: other models refuse the flag.
 - Measured with one pack and one PC ([benchmarks](benchmarks/low-ram.md)). Packs whose experts have mixed sizes (STQ) should work and are untested.
 - `--low-ram` without a map also builds on Windows; this version was not measured there.
 - When RAM holds every expert, leave it off: it was made for the other case.
