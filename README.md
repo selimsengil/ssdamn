@@ -1,12 +1,22 @@
 <p align="center"><img src="assets/ssdamn-mark.svg" width="112" alt=""></p>
 <h1 align="center">SSDamn</h1>
-<p align="center"><b>DeepSeek-V4.1-Flash on a gaming PC: one 16 GB card, 64 GB of RAM, and the rest straight from the SSD.</b></p>
+<p align="center"><b>Big models on a gaming PC: one 16 GB card, the RAM you have, and the rest straight from the SSD.</b></p>
 
 SSDamn runs a mixture-of-experts model that is much larger than your memory. The experts that fit neither the card nor RAM stay on the
 SSD, and SSDamn keeps the card, the RAM, the CPU and the drives busy at the same time to fetch them.
 
 It is [Basalt](https://github.com/jesdga95/basalt) by Jesús Gulfo and its contributors, with a new decode path for PCs that run out of
 RAM. Everything else is Basalt's work: the engine, the kernels, the server, the console and the pack format.
+
+| Your RAM | Model | Writes, tokens per second | Basalt there |
+|---|---|---:|---:|
+| 64 GB | [DeepSeek-V4.1-Flash](#deepseek-v41-flash-with-64-gb-of-ram) | 57 | 28 |
+| 32 GB | [Mistral 5 Nano](#mistral-5-nano-with-32-or-16-gb), 95B parameters | 104 to 117 (simulated) | 37 to 55 |
+| 16 GB | Mistral 5 Nano | 47 to 59 (simulated) | 15 to 20 |
+
+All on one RTX 5070 Ti 16 GB with two fast NVMe drives. The weights and the model's own choice of experts are untouched.
+
+## DeepSeek-V4.1-Flash with 64 GB of RAM
 
 <p align="center"><img src="assets/speed.svg" width="720" alt="Tokens per second. Writing: Basalt 28, SSDamn 57. Reading a 16K prompt: Basalt 1,066, SSDamn about 2,700"></p>
 
@@ -27,8 +37,25 @@ share the speed, they do not add to it. Not measured: KLD against the full model
 Same PC, same pack, same RAM for experts, the same prompts. Writing is the mean of three runs in alternating order, reading comes from fewer runs. How it was measured, every run and the raw files:
 [benchmarks](docs/benchmarks/low-ram.md).
 
+## Mistral 5 Nano with 32 or 16 GB
+
+<p align="center"><img src="assets/speed-mistral5.svg" width="720" alt="Mistral 5 Nano, tokens per second, on simulated PCs with 32 and 16 GB of RAM"></p>
+
+| tokens per second | Basalt, 28 GiB free | SSDamn, 28 GiB | SSDamn, 24 GiB | Basalt, 12 GiB | SSDamn, 12 GiB |
+|---|---:|---:|---:|---:|---:|
+| Conversation | 37.1 | 104.4 | 92.7 | 15.2 | 47.5 |
+| Essay | 54.5 | 117.3 | 104.3 | 19.8 | 58.9 |
+| Reading a 2K prompt | 137.8 | 1,446 | 1,469 | 97.8 | 1,187 |
+| Reading a 16K prompt | 1,013 | 6,953 | 6,459 | 734 | 5,313 |
+
+**The small PCs are simulated:** the same PC with most of its 64 GB locked away, so that 28, 24 or 12 GiB were free at the start. That is about a 32 GB PC with little else
+open, one with a browser, and a 16 GB PC. About 5.5 GiB stay free for other programs while it runs. Mean of three runs in alternating order (Basalt at 12 GiB ran once), at a 262,144-token context. A text of
+202,513 tokens is read in 25 seconds. No real 32 GB PC has run it yet: [benchmarks](docs/benchmarks/low-ram-mistral5.md).
+
+## How it was measured
+
 **The PC:** RTX 5070 Ti 16 GB (300 W, PCIe 5.0 x16), Ryzen 7 7800X3D, 64 GB DDR5, two PCIe 5.0 NVMe drives striped, Linux.
-**The pack:** DeepSeek-V4.1-Flash-1214, ISTA-DASLab's GSQ-RCO IQ2_XXS experts, 351 GB on disk.
+**The packs:** DeepSeek-V4.1-Flash-1214 with ISTA-DASLab's GSQ-RCO IQ2_XXS experts, 351 GB on disk. Mistral 5 Nano in its own MXFP4 format, a community variant, 59 GB.
 
 > [!NOTE]
 > This is about small PCs. If RAM and VRAM hold all the experts, Basalt is already faster than these numbers: its
@@ -38,13 +65,15 @@ Same PC, same pack, same RAM for experts, the same prompts. Writing is the mean 
 
 - **`--low-ram`**: experts from the SSD run on the card as they land, the PCIe bus and the CPU share those in RAM, and the next layer's likely experts
   cross the bus before they are asked for. No setup.
-- **Prompts read two and a half times as fast**: the drives and the bus fetch the next layer's likely experts while the card computes this one. Part of
-  `--low-ram`.
-- **`--drive-map`** (Linux): the NVMe drives write experts **straight into the memory of a GeForce card**, past RAM, with io_uring, a Vulkan
+- **Prompts read two and a half times as fast** with DeepSeek, seven to ten times with Mistral: the drives fetch the next layer's likely experts while the card
+  computes this one. Part of `--low-ram`.
+- **Mistral 5 Nano on little RAM** (`--low-ram`): RAM and the card hold different experts, the missing ones are read while the others are computed, and the card's room for long
+  prompts holds experts between them.
+- **`--drive-map`** (Linux, DeepSeek): the NVMe drives write experts **straight into the memory of a GeForce card**, past RAM, with io_uring, a Vulkan
   window onto the card and a 100-line kernel module.
 - **A drafter that follows the text**: the speculative drafter swaps its experts for the ones the text needs.
 
-The weights and the model's own choice of experts are untouched. How it works, what it needs and its limits: [low RAM](docs/low-ram.md).
+How it works, what it needs and its limits: [low RAM](docs/low-ram.md).
 
 ## Quick start
 
@@ -54,11 +83,13 @@ drive with room for the pack. The direct path also needs the Vulkan headers when
 ```sh
 git clone @@REPO@@
 cd ssdamn
-cmake --preset release -DBASALT_MODELS=deepseek41
+cmake --preset release -DBASALT_MODELS="deepseek41;mistral5"
 cmake --build --preset release
 ```
 
-Get a DeepSeek-V4.1-Flash pack. The one measured here is not published, but one command converts
+**Mistral 5 Nano:** download [Basalt's pack](https://huggingface.co/jesdga/Mistral-5-Nano-Basalt) (59 GB).
+
+**DeepSeek-V4.1-Flash:** the pack measured here is not published, but one command converts
 [ISTA-DASLab's GGUF](https://huggingface.co/ISTA-DASLab/DeepSeek-V4.1-Flash-1214-GSQ-RCO-GGUF) into a pack with the same experts:
 [convert a pack](docs/low-ram.md#convert-a-pack). Basalt's [ready packs](docs/models/deepseek41.md#pack) load too. A pack with smaller experts is faster
 here, because more of them fit in RAM.
@@ -67,7 +98,7 @@ here, because more of them fit in RAM.
 tools/low-ram.sh PACK.basalt --max-context 65536
 ```
 
-This sets up the direct path (it asks for `sudo`, and falls back to `--low-ram` alone when the PC cannot do it), then serves an OpenAI- and Anthropic-compatible
+For DeepSeek this first sets up the direct path (it asks for `sudo`, and falls back to `--low-ram` alone when the PC cannot do it), then serves an OpenAI- and Anthropic-compatible
 API and a web console on <http://127.0.0.1:8080>. `DIRECT=0 tools/low-ram.sh ...` skips the root step.
 
 > [!WARNING]
@@ -80,7 +111,7 @@ All of Basalt's commands, configuration and API are unchanged (`bin/ssdamn` and 
 <details>
 <summary>The other models: everything Basalt runs, SSDamn runs the same way</summary>
 
-Build with their names in `-DBASALT_MODELS` ([building](docs/building.md)). `--low-ram` is for DeepSeek-V4.1-Flash only so far.
+Build with their names in `-DBASALT_MODELS` ([building](docs/building.md)). `--low-ram` is for the two models above only so far.
 
 | Model | Context | Drafter | Images | Pack | Precision |
 |---|---|---|---|---|---|
@@ -101,9 +132,9 @@ Build with their names in `-DBASALT_MODELS` ([building](docs/building.md)). `--l
 
 ## Status
 
-Early. The speeds come from one PC and one pack. The direct path is tested on Linux 7.4 with ntfs3 on two striped drives. `--low-ram` is written for
+Early. The speeds come from one PC and one pack of each model, and those of Mistral 5 Nano from simulated small PCs. The direct path is tested on Linux 7.4 with ntfs3 on two striped drives. `--low-ram` is written for
 Windows too but was not measured there in this version. The builds for RTX 40 and 30 cards have never run on one.
-One PCIe 5.0 drive instead of two should give about 47 tok/s, a PCIe 4.0 drive about 35: [estimates](docs/low-ram.md#which-drives), not measurements. Runs from other PCs are very welcome: [contributing](CONTRIBUTING.md).
+With DeepSeek, one PCIe 5.0 drive instead of two should give about 47 tok/s, a PCIe 4.0 drive about 35: [estimates](docs/low-ram.md#which-drives), not measurements. Runs from other PCs are very welcome: [contributing](CONTRIBUTING.md).
 
 Problems with `--low-ram` or the direct path belong here, not in Basalt's issues.
 
@@ -114,10 +145,10 @@ Problems with `--low-ram` or the direct path belong here, not in Basalt's issues
   [support Basalt](https://github.com/sponsors/jesdga95).
 - What Basalt builds on: [Strata](https://github.com/Niko1221/Strata), [Infernix](https://github.com/Wallawalla47/Infernix),
   [ggml and llama.cpp](https://github.com/ggml-org/llama.cpp), [NInfer](https://github.com/Neroued/ninfer) and others, in [THIRD_PARTY_LICENSES](THIRD_PARTY_LICENSES).
-- [DeepSeek](https://huggingface.co/deepseek-ai) for the model and [ISTA-DASLab](https://huggingface.co/ISTA-DASLab) for the GSQ-RCO quantization.
+- [DeepSeek](https://huggingface.co/deepseek-ai) and [Mistral](https://huggingface.co/mistralai) for the models, and [ISTA-DASLab](https://huggingface.co/ISTA-DASLab) for the GSQ-RCO quantization.
 - The low-RAM work was designed, written and measured with [Claude Code](https://claude.com/claude-code).
 
-SSDamn is an independent project. It is not affiliated with or endorsed by Basalt, DeepSeek, ISTA-DASLab or NVIDIA.
+SSDamn is an independent project. It is not affiliated with or endorsed by Basalt, DeepSeek, Mistral, ISTA-DASLab or NVIDIA.
 
 ## License
 

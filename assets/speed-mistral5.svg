@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 304" width="720" role="img" aria-label="Mistral 5 Nano, tokens per second. Conversation: Basalt, 32 GB PC 37. Conversation: SSDamn, 32 GB PC 104. Conversation: SSDamn, 16 GB PC 47. Reading a 16K prompt: Basalt, 32 GB PC 1,013. Reading a 16K prompt: SSDamn, 32 GB PC 6,953. Reading a 16K prompt: SSDamn, 16 GB PC 5,313"><style>text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;fill:#191919}.h{font-size:17px;font-weight:600}.t{font-size:14px;font-weight:600}.s{font-size:13px;fill:#666}.v{font-size:15px;font-weight:600}.base{fill:#a3a3a3}.own{fill:#257de0}.a{stroke:#d9d9d9}
+@media (prefers-color-scheme:dark){text{fill:#efefef}.s{fill:#9c9c9c}.base{fill:#6f6f6f}.own{fill:#338ced}.a{stroke:#3a3a3a}}</style>
+<text class="h" x="0" y="18">Mistral 5 Nano on 16 GB of VRAM and little RAM (simulated)</text>
+<text class="s" x="0" y="50">Conversation, tokens per second</text>
+<text class="t" x="0" y="86">Basalt, 32 GB PC</text><path class="base" d="M166 70h148.8a4 4 0 0 1 4 4v14a4 4 0 0 1 -4 4h-148.8z"/><text class="v" x="328.8" y="86">37</text>
+<text class="t" x="0" y="116">SSDamn, 32 GB PC</text><path class="own" d="M166 100h426.0a4 4 0 0 1 4 4v14a4 4 0 0 1 -4 4h-426.0z"/><text class="v" x="606.0" y="116">104</text>
+<text class="t" x="0" y="146">SSDamn, 16 GB PC</text><path class="own" d="M166 130h191.6a4 4 0 0 1 4 4v14a4 4 0 0 1 -4 4h-191.6z"/><text class="v" x="371.6" y="146">47</text>
+<path class="a" d="M165.5 66V156"/>
+<text class="s" x="0" y="182">Reading a 16K prompt, tokens per second</text>
+<text class="t" x="0" y="218">Basalt, 32 GB PC</text><path class="base" d="M166 202h58.7a4 4 0 0 1 4 4v14a4 4 0 0 1 -4 4h-58.7z"/><text class="v" x="238.7" y="218">1,013</text>
+<text class="t" x="0" y="248">SSDamn, 32 GB PC</text><path class="own" d="M166 232h426.0a4 4 0 0 1 4 4v14a4 4 0 0 1 -4 4h-426.0z"/><text class="v" x="606.0" y="248">6,953</text>
+<text class="t" x="0" y="278">SSDamn, 16 GB PC</text><path class="own" d="M166 262h324.6a4 4 0 0 1 4 4v14a4 4 0 0 1 -4 4h-324.6z"/><text class="v" x="504.6" y="278">5,313</text>
+<path class="a" d="M165.5 198V288"/>
+</svg>

@@ -1,15 +1,15 @@
 # Low RAM
 
 `--low-ram` is for a PC that cannot hold a mixture-of-experts model in RAM and VRAM together, so every few tokens need experts
-from the SSD. It works with DeepSeek-V4.1-Flash packs on one card. `--drive-map` adds a second step on Linux: those experts go
-from the NVMe drives straight into the card's memory.
+from the SSD. It works with DeepSeek-V4.1-Flash packs on one card, and with [Mistral 5 Nano](#mistral-5-nano).
+`--drive-map` adds a second step on Linux, for DeepSeek: those experts go from the NVMe drives straight into the card's memory.
 
 | | needs | what changes |
 |---|---|---|
 | `--low-ram` | nothing more than Basalt | the card, the bus, the CPU and the drives work on a layer at the same time |
 | `--low-ram --drive-map FILE` | Linux, NVMe, root once per restart | the drives write into the card; the RAM path carries only what RAM holds |
 
-Speeds: [benchmarks](benchmarks/low-ram.md).
+Speeds: [DeepSeek](benchmarks/low-ram.md), [Mistral 5 Nano](benchmarks/low-ram-mistral5.md). The sections below are about DeepSeek unless they name Mistral.
 
 ## Start
 
@@ -63,6 +63,40 @@ reloads the engine:
   ]
 }
 ```
+
+## Mistral 5 Nano
+
+For a PC with 32 GB of RAM, or even 16. The model's experts take 46 GiB: a PC with 64 GB holds them all and does not need `--low-ram`.
+
+```sh
+bin/ssdamn serve Mistral-5-Nano-Preview-MXFP4.basalt --low-ram --max-context 262144
+```
+
+No budget is needed. The engine sizes itself by the RAM that is free when it starts and leaves about 5.5 GiB of it to other programs. Close what you do not need
+before the start, not after: more free RAM is more speed.
+
+| tokens per second | Basalt, 28 GiB free | SSDamn, 28 GiB | SSDamn, 24 GiB | Basalt, 12 GiB | SSDamn, 12 GiB |
+|---|---:|---:|---:|---:|---:|
+| Conversation | 37.1 | 104.4 | 92.7 | 15.2 | 47.5 |
+| Essay | 54.5 | 117.3 | 104.3 | 19.8 | 58.9 |
+| Reading a 2K prompt | 137.8 | 1,446 | 1,469 | 97.8 | 1,187 |
+| Reading a 16K prompt | 1,013 | 6,953 | 6,459 | 734 | 5,313 |
+
+**These PCs are simulated** on one with 64 GB, by locking RAM away: 28 GiB free is a 32 GB PC with little else open, 24 GiB one with a browser, 12 GiB a 16 GB
+PC with little else open. The drives are two striped PCIe 5.0 SSDs; one drive, or a slower one, gives less. How it was measured, every run and the checks:
+[benchmarks](benchmarks/low-ram-mistral5.md).
+
+What it does there:
+
+- **The file's experts are read beside RAM's.** The CPU computes what the card does not hold. It reads the experts only the file has itself, around the file cache, while it
+  computes the others, and each one as it lands. An expert that was read stays in RAM where it lies, without another copy.
+- **RAM and the card hold different experts.** An expert the card has gives up its RAM place first. When the card lets one go, it returns to RAM.
+- **The card's memory does not idle.** The room a long prompt needs holds experts between prompts. A prompt takes it, and the experts come back after it.
+- **Prompts read what they route to.** A layer's experts are read once its routing names them. Until then the drives go on with the next layer's likeliest.
+- **A draft never waits for the file.** The drafter leaves out the experts only the file holds. The model verifies every draft, so this moves speed only.
+
+One card, on Linux so far. `--drive-map` is for DeepSeek only. Another way to run this model from an SSD, on llama.cpp:
+[fast-local-nemochunk](https://github.com/mtanski/fast-local-nemochunk).
 
 ## Convert a pack
 
@@ -182,7 +216,7 @@ was made for `--low-ram` itself.
 
 ## Limits
 
-- DeepSeek-V4.1-Flash and one card only: other models refuse the flag.
-- Measured with one pack and one PC ([benchmarks](benchmarks/low-ram.md)). Packs whose experts have mixed sizes (STQ) should work and are untested.
+- DeepSeek-V4.1-Flash and Mistral 5 Nano, one card: other models refuse the flag.
+- Measured with one pack of each model and one PC ([benchmarks](benchmarks/low-ram.md)). Packs whose experts have mixed sizes (STQ) should work and are untested.
 - `--low-ram` without a map also builds on Windows; this version was not measured there.
 - When RAM holds every expert, leave it off: it was made for the other case.

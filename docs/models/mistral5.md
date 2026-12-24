@@ -85,6 +85,8 @@ The projections, the head and the caches sit on the main card. The embedding sta
 can cache copies of experts held in RAM (about 270 of 512 a layer on a 32 GB card). With less RAM, the shared expert
 tier can give some experts a permanent home on the card.
 
+On a PC whose RAM cannot hold the experts, [`--low-ram`](../low-ram.md#mistral-5-nano) reads the missing ones much faster.
+
 If the startup log shows expert homes on the main card and long prompts fall back to decode windows, a smaller
 `--expert-cache` can leave room for prompt staging. This can move more experts to the file tier and slow decode.
 
