@@ -34,6 +34,30 @@ it says `warning: file experts go through RAM:` with the reason, and the engine 
 
 `tools/low-ram.sh PACK.basalt` does both steps and can be run again after a restart.
 
+### Install it on Linux
+
+For an RTX 50 series card with the R580 driver or newer. Basalt warns about the 615 drivers before 615.71.09: replies loop endlessly with them.
+
+| | Packages |
+|---|---|
+| Arch, CachyOS | `sudo pacman -S --needed base-devel git cmake ninja cuda uv vulkan-headers vulkan-icd-loader acl`, and the headers of your kernel (`linux-headers`, `linux-cachyos-headers`, ...) |
+| Debian 13 | `sudo apt install g++ make git cmake ninja-build libvulkan-dev acl linux-headers-$(uname -r)`, and [CUDA 13](https://developer.nvidia.com/cuda-downloads) |
+| Ubuntu 24.04 | the same as Debian, but its CMake is too old for the presets: install [uv](https://docs.astral.sh/uv/getting-started/installation/), then `uv tool install cmake` |
+
+It was built on CachyOS and on Debian 13; the Ubuntu row was not tried. `libvulkan-dev`, `acl` and the kernel headers are for the direct path only. When `nvcc` is not found,
+add CUDA to the path: `export PATH=/usr/local/cuda/bin:$PATH` (`/opt/cuda/bin` on Arch). Then:
+
+```sh
+git clone https://github.com/selimsengil/ssdamn
+cd ssdamn
+cmake --preset release -DBASALT_MODELS="deepseek41;mistral5"
+cmake --build --preset release
+bin/ssdamn doctor
+```
+
+The configure stops with one line when something is missing. A compile takes up to about 1 GB of RAM and one runs per CPU thread: with little RAM add `-j 4` to the build. What
+else can go wrong is in [building](building.md) and [platforms](platforms.md).
+
 ## Several requests at once
 
 One request runs at a time by default and the others wait. `--max-running 3` runs up to three together. It does not make the PC faster:
@@ -71,6 +95,16 @@ reloads the engine:
 Nothing to set. At the start the engine reads how much of the card and of RAM is free, and places as many experts as fit: a bigger card gets more of them, a smaller one fewer, and a desktop
 or another program on the card counts as used. On a card too small for DeepSeek's drafter it leaves the drafter out and reads prompts in smaller chunks. Before, and in Basalt, DeepSeek did not start there.
 
+**Linux**, one short run each. The desktop took 0.4 GB of the 15.9.
+
+| Free on the card | DeepSeek, conversation | 16K prompt | Experts on the card, per layer | Drafter |
+|---|---:|---:|---:|---|
+| 15.1 GB, a 16 GB card with the desktop on it, context 524,288 | 48 tok/s | 2,665 | 17 | yes |
+| the same without `--drive-map` and without a budget, context 131,072 | 45 | 2,640 | 18 | yes |
+| 11.4 GB, about a 12 GB card (simulated) | 39 | 2,038 | 13 | no |
+
+**Windows**, one short run each, with version 0.1.0. Since then prompts are read in larger chunks where the card has less room; that was not measured on Windows.
+
 | Free on the card | DeepSeek, conversation | 16K prompt | Experts on the card, per layer | Drafter |
 |---|---:|---:|---:|---|
 | 14.6 GB, a 16 GB card with the desktop on it | 36 tok/s | 1,600 | 17 | yes |
@@ -79,9 +113,9 @@ or another program on the card counts as used. On a card too small for DeepSeek'
 | 10.3 GB, a 12 GB card with a busy desktop | 29 | 990 | 11 | no |
 | 9.3 GB | 26 | 380 | 6 | no |
 
-Mistral 5 Nano with 11.4 GB free on the card and 28 GiB of RAM free writes 79 tok/s. An 8 GB card is too small for both models.
+Mistral 5 Nano with 11.4 GB free on the card and 28 GiB of RAM free writes 86 tok/s on Linux and 79 on Windows. An 8 GB card is too small for both models.
 
-**Simulated:** one short run each on Windows (the first row's 16K prompt without the desktop), on the 16 GB card with part of its memory held by another program. No 12 GB card has run it, and no 24 or 32 GB card either: by the same rule a
+**The smaller cards are simulated:** the 16 GB card with part of its memory held by another program (the first Windows row's 16K prompt ran without the desktop). No 12 GB card has run it, and no 24 or 32 GB card either: by the same rule a
 24 GB card would hold about 40 experts per layer. `ram-experts` and `expert homes` in the log show what was chosen. `--resident-budget-gib` and `--expert-cache` set a limit by hand.
 
 ## Mistral 5 Nano
@@ -136,6 +170,16 @@ python3 PATH_TO_SSDAMN/tools/convert/convert.py \
 The pack is about 259 GB, written beside the downloads; those can go afterwards. It needs the Python packages of `pyproject.toml`
 (`uv sync`). The command was checked with `--dry-run`, which lays the whole pack out; a pack made this way has not been run here.
 It differs from the measured one in the Engram table: IQ4_NL instead of MXFP8.
+
+### A ready pack
+
+[dbirks/DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ2_XXS-Basalt](https://huggingface.co/dbirks/DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ2_XXS-Basalt) (259 GB) is made in the same way from
+AtomicChat's GSQ-RCO IQ2_XXS GGUF: the same formats and sizes, other weights than ISTA-DASLab's. Its author ran it with Basalt. **It has not been run here**, so expect
+about the same speed and judge the answers yourself.
+
+```sh
+uv tool run --from huggingface-hub hf download dbirks/DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ2_XXS-Basalt DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ2_XXS.basalt --local-dir models
+```
 
 ## Windows
 
@@ -266,6 +310,9 @@ What to expect:
 
 If you have such a card, a report is very welcome, working or not: [contributing](../CONTRIBUTING.md).
 
+For other models on an RTX 40 card, or with enough RAM for every expert, look at [Basalt-RTX40](https://github.com/FahadAlAlawi/Basalt-RTX40), another project that ports Basalt to
+those cards.
+
 ## How it works
 
 A decode window of DeepSeek-V4.1-Flash asks for 6 of 384 experts per token in each of 40 layers. On a 16 GB card with 64 GB of RAM the
@@ -300,7 +347,6 @@ was made for `--low-ram` itself.
 
 - DeepSeek-V4.1-Flash and Mistral 5 Nano, one card: other models refuse the flag.
 - Measured with one pack of each model and one PC ([benchmarks](benchmarks/low-ram.md)). Packs whose experts have mixed sizes (STQ) should work and are untested.
-- The Linux half of the direct path was split into files of its own when Windows came in, with the same reads. That version was built and tested on Linux (Debian 13 in WSL2: every
-  test that can run there, and both models), but WSL2 has no raw drives, so the direct path itself was last run before the split. When it cannot start, the engine says so and goes through RAM.
+- The direct path was run on one Linux PC and kernel. When it cannot start, the engine says so and goes through RAM.
 - Windows was measured on the same PC, in short runs ([benchmarks](benchmarks/windows.md)). Windows 10 has no I/O rings: file experts go through RAM there. Untested.
 - When RAM holds every expert, leave it off: it was made for the other case.

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0
+// Copyright (c) 2026 the SSDamn authors. The licence's text: COPYING, beside this file.
 // bardma: exports a user mapping of a PCI BAR (PFNMAP) as a dma-buf, so another PCI device can write into it directly.
 #include <linux/module.h>
 #include <linux/miscdevice.h>

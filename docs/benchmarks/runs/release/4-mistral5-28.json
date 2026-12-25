@@ -1,0 +1,186 @@
+{
+ "engine_version": "0.11.0",
+ "commit": "77fd761f4f",
+ "build_type": "Release",
+ "cuda_toolkit": "13.5.79",
+ "power_limit": "300 W",
+ "repetitions": 1,
+ "seed": "1",
+ "driver": "620.85.02",
+ "cuda_driver": "13.5",
+ "gpus": [
+  {
+   "name": "NVIDIA GeForce RTX 5070 Ti",
+   "power_limit_w": 300,
+   "power_max_w": 300,
+   "sm_mhz": 2085,
+   "mem_mhz": 16001
+  },
+  {
+   "name": "NVIDIA GeForce GTX 1660 SUPER",
+   "power_limit_w": 125,
+   "power_max_w": 150,
+   "sm_mhz": 300,
+   "mem_mhz": 405
+  }
+ ],
+ "model": "Mistral-5-Nano-variant-MXFP4.basalt",
+ "engine_info": {
+  "batch_slots": "1",
+  "commit": "77fd761f4f",
+  "context": "262144",
+  "continuous": "1",
+  "cpu_l3": "0-15",
+  "engine": "0.11.0",
+  "eos_ids": "2",
+  "expert_slots": "2320",
+  "expert_slots_primary": "2320",
+  "gpus": "0000:01:00.0",
+  "kv": "fp8",
+  "logit_bias": "262144",
+  "lookup": "3",
+  "media_cache": "1",
+  "mtp_max": "0",
+  "quant": "MXFP4",
+  "ram_experts_mib": "19781",
+  "slot0_solo": "1",
+  "slot_cache": "1",
+  "solo_any_slot": "1",
+  "spec": "4",
+  "spill_bytes": "28205973504",
+  "spill_experts": "8439",
+  "spill_total": "14848",
+  "text_prompt": "1"
+ },
+ "peer_tier": "",
+ "engine_args": "--model Mistral-5-Nano-variant-MXFP4.basalt --max-context 262144 --low-ram --diag-check-experts --gpu 0 --draft-log draft.log",
+ "lossy": [],
+ "summary": [
+  {
+   "test": "pp2048",
+   "tok_s_mean": 1442.57,
+   "tok_s_stddev": 0
+  },
+  {
+   "test": "pp16384",
+   "tok_s_mean": 6512.93,
+   "tok_s_stddev": 0
+  },
+  {
+   "test": "tg conv",
+   "tok_s_mean": 93.6235,
+   "tok_s_stddev": 0,
+   "accept_pct_mean": 58.9447,
+   "draft_len_mean": 1.04576
+  },
+  {
+   "test": "tg prose",
+   "tok_s_mean": 105.146,
+   "tok_s_stddev": 0,
+   "accept_pct_mean": 58.1081,
+   "draft_len_mean": 0.929356
+  }
+ ],
+ "results": [
+  {
+   "repetition": 1,
+   "test": "tg conv",
+   "tok_s": 93.6235,
+   "tokens": 1200,
+   "decode_ms": 12817.3,
+   "drafted": 777,
+   "accepted": 458,
+   "acceptance_pct": 58.9447,
+   "tokens_per_pass": 1.61725,
+   "mean_draft_len": 1.04576,
+   "finish": "length",
+   "hit_pct": 62.5503,
+   "hits": 220192,
+   "lookups": 352024,
+   "windows": 743,
+   "mean_t": 2.04576,
+   "tokens_per_window": 1.61642,
+   "ms_per_window": 17.2507,
+   "passes_per_s": 57.9685,
+   "mix_verify_ms": 15.1501,
+   "verify_ms_by_t": {
+    "1": 10.521,
+    "2": 15.014,
+    "3": 19.48,
+    "4": 23.13
+   },
+   "window_share_by_t": {
+    "1": 0.240163,
+    "2": 0.50882,
+    "3": 0.225237,
+    "4": 0.0257802
+   },
+   "sm_mhz_after": 2775,
+   "mem_mhz_after": 15801
+  },
+  {
+   "repetition": 1,
+   "test": "tg prose",
+   "tok_s": 105.146,
+   "tokens": 981,
+   "decode_ms": 9329.9,
+   "drafted": 592,
+   "accepted": 344,
+   "acceptance_pct": 58.1081,
+   "tokens_per_pass": 1.54003,
+   "mean_draft_len": 0.929356,
+   "finish": "stop",
+   "hit_pct": 71.3902,
+   "hits": 193513,
+   "lookups": 271064,
+   "windows": 637,
+   "mean_t": 1.92936,
+   "tokens_per_window": 1.54003,
+   "ms_per_window": 14.6466,
+   "passes_per_s": 68.2751,
+   "mix_verify_ms": 12.8284,
+   "verify_ms_by_t": {
+    "1": 9.628,
+    "2": 13.154,
+    "3": 16.109,
+    "4": 22.845
+   },
+   "window_share_by_t": {
+    "1": 0.215071,
+    "2": 0.642072,
+    "3": 0.141287,
+    "4": 0.00156986
+   },
+   "sm_mhz_after": 2775,
+   "mem_mhz_after": 15801
+  },
+  {
+   "repetition": 1,
+   "test": "pp2048",
+   "depth_tokens": 2048,
+   "prompt_tokens": 1884,
+   "reused_tokens": 0,
+   "prompt_ms": 1306,
+   "wall_s": 1.46821,
+   "first_token_s": 1.46819,
+   "wall_tok_s": 1283.22,
+   "engine_tok_s": 1442.57,
+   "sm_mhz_after": 2775,
+   "mem_mhz_after": 15801
+  },
+  {
+   "repetition": 1,
+   "test": "pp16384",
+   "depth_tokens": 16384,
+   "prompt_tokens": 14856,
+   "reused_tokens": 0,
+   "prompt_ms": 2281,
+   "wall_s": 2.99305,
+   "first_token_s": 2.43379,
+   "wall_tok_s": 6104.05,
+   "engine_tok_s": 6512.93,
+   "sm_mhz_after": 2775,
+   "mem_mhz_after": 15801
+  }
+ ]
+}

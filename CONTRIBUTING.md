@@ -10,6 +10,10 @@ new Basalt versions can be merged.
   Do not report `--low-ram` or `--drive-map` problems to Basalt.
 - **`--low-ram`, `--drive-map`, `tools/direct`**: here.
 
+## Questions and security
+
+A question is an issue too. A security problem is not: [SECURITY.md](SECURITY.md).
+
 ## A good report
 
 The command, the start lines of the log (`expert homes ...`, `fetch scratch ...`, any `warning:`), the lines beginning with
@@ -21,6 +25,23 @@ still match the file.
 Runs from other PCs are the most useful contribution: only one has been measured. RTX 40 and 30 cards and single drives have only been estimated or never run. Use `basalt-bench`, as in
 [the benchmarks](docs/benchmarks/low-ram.md) (on Windows [these](docs/benchmarks/windows.md)), at least two runs with and two without the change, in alternating order, and attach
 the JSON. State the power limit and the pack.
+
+## Sending a change
+
+1. Open an issue first for anything bigger than a fix, so nobody works twice.
+2. Fork, branch from `main`, and keep one subject per pull request.
+3. Build with the tests, and run them. The GPU tests need the card to themselves:
+
+```sh
+cmake --preset release -DBASALT_MODELS="deepseek41;mistral5" -DBUILD_TESTING=ON
+cmake --build --preset release
+ctest --test-dir build -L cpu -j 8
+ctest --test-dir build -LE cpu -j 1
+```
+
+4. Say in the pull request what you ran, on which card and system, and what you could not test. Code written with an AI agent is fine; you answer for it.
+
+Your change is under the licence of the file it touches (MIT, the kernel module GPL-2.0).
 
 ## Code
 

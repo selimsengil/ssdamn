@@ -18,6 +18,26 @@ more of the card free for long chats now: 19 experts per layer there instead of 
 JSON 68.4 (average 55.5), 2K prompt 696, 16K prompt 2,688 tok/s.
 The average of the three texts varies by at most 0.5 tok/s (standard deviation) between runs of one engine.
 
+## The current code, with the screen on the card
+
+The runs above had the screen on a second card. These are later, single runs with the desktop on the RTX 5070 Ti itself, where it takes about 0.4 GB, and at the longest context tried:
+
+| tokens per second | DeepSeek, `--low-ram --drive-map`, context 524,288 | DeepSeek, `--low-ram` alone, context 131,072 | DeepSeek, 12 GB card (simulated) | Mistral 5 Nano, 28 GiB of RAM free | the same, 12 GB card (simulated) |
+|---|---:|---:|---:|---:|---:|
+| Conversation | 47.7 | 45.2 | 38.5 | 93.6 | 86.1 |
+| Essay | 49.1 | 47.4 | 42.3 | 105.1 | 90.4 |
+| JSON output | 65.9 | not run | not run | not run | not run |
+| Reading a 2K prompt | 703 | 678 | 698 | 1,443 | 1,744 |
+| Reading a 16K prompt | 2,665 | 2,640 | 2,038 | 6,513 | 5,799 |
+| File | [1](runs/release/1-deepseek-512k.json) | [2](runs/release/2-deepseek-low-ram-only.json) | [3](runs/release/3-deepseek-12gb-card.json) | [4](runs/release/4-mistral5-28.json) | [5](runs/release/5-mistral5-28-12gb-card.json) |
+
+0 of the experts in RAM and on the card differ from the file in all five. Version 0.1.0 read the 16K prompt of the first column at 1,957: with the desktop's share gone, a chunk of 8,192
+tokens missed the room by a little and the prompt went in chunks of 4,096. The two Mistral columns are version 0.1.0; its code has not changed since. The first three files name
+version 0.1.0's commit too, because the change was not committed yet when they ran. A text of 310,890 tokens with five
+hidden codes was read in 95 seconds, all five codes right, with at least 318 MiB of the card free.
+
+**Tests** of this code on Linux 7.4: 167 of 167 on the CPU, 112 of 121 on the card. The other 9 skip themselves: they need a second card, another kind of card, or Windows.
+
 ## Every run
 
 In the order they ran, before SSDamn read prompts faster: the 16K column shows the old way for all three. The way it writes has not changed since. The files are `basalt-bench`'s own JSON, with folder names shortened.

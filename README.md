@@ -80,20 +80,26 @@ How it works, what it needs and its limits: [low RAM](docs/low-ram.md).
 ## Quick start
 
 You need an RTX 50 series card (NVIDIA Blackwell; [RTX 40 and 30 series](docs/low-ram.md#rtx-40-and-30-series) build too, untested on real cards), the R580 driver or newer, CUDA 13, CMake 3.30+, Ninja, GCC 13+, and a fast NVMe
-drive with room for the pack. The direct path also needs the Vulkan headers when you build, the kernel headers and `setfacl`.
+drive with room for the pack. The direct path also needs the Vulkan headers when you build, the kernel headers and `setfacl`. The packages by name, for Arch, Debian and Ubuntu:
+[install it on Linux](docs/low-ram.md#install-it-on-linux).
 
 ```sh
 git clone https://github.com/selimsengil/ssdamn
 cd ssdamn
 cmake --preset release -DBASALT_MODELS="deepseek41;mistral5"
 cmake --build --preset release
+bin/ssdamn doctor          # checks the driver, cuBLAS, RAM and Python
 ```
 
-**Mistral 5 Nano:** download [Basalt's pack](https://huggingface.co/jesdga/Mistral-5-Nano-Basalt) (59 GB).
+**Mistral 5 Nano:** download [Basalt's pack](https://huggingface.co/jesdga/Mistral-5-Nano-Basalt) (59 GB):
+
+```sh
+uv tool run --from huggingface-hub hf download jesdga/Mistral-5-Nano-Basalt Mistral-5-Nano-Preview-MXFP4.basalt --local-dir models
+```
 
 **DeepSeek-V4.1-Flash:** the pack measured here is not published, but one command converts
 [ISTA-DASLab's GGUF](https://huggingface.co/ISTA-DASLab/DeepSeek-V4.1-Flash-1214-GSQ-RCO-GGUF) into a pack with the same experts:
-[convert a pack](docs/low-ram.md#convert-a-pack). Basalt's [ready packs](docs/models/deepseek41.md#pack) load too. A pack with smaller experts is faster
+[convert a pack](docs/low-ram.md#convert-a-pack). There is also a [ready pack](docs/low-ram.md#a-ready-pack) of the same kind and size by someone else (259 GB). Basalt's [ready packs](docs/models/deepseek41.md#pack) load too. A pack with smaller experts is faster
 here, because more of them fit in RAM.
 
 ```sh
@@ -139,8 +145,10 @@ Build with their names in `-DBASALT_MODELS` ([building](docs/building.md)). `--l
 
 Early. The speeds come from one PC and one pack of each model, and those of Mistral 5 Nano from simulated small PCs. The direct path is tested on Linux 7.4 with ntfs3 and on
 Windows 11 with NTFS, on two striped drives; the Windows speeds come from short runs. The builds for RTX 40 and 30 cards have never run on one.
-With DeepSeek, one PCIe 5.0 drive instead of two should give about 47 tok/s, a PCIe 4.0 drive about 35: [estimates](docs/low-ram.md#which-drives), not measurements. Runs from other PCs are very welcome: [contributing](CONTRIBUTING.md).
+With DeepSeek, one PCIe 5.0 drive instead of two should give about 47 tok/s, a PCIe 4.0 drive about 35: [estimates](docs/low-ram.md#which-drives), not measurements. 
+## Contributing
 
+Runs from other PCs help the most: other cards, one drive, 12, 24 or 32 GB of VRAM, a real 32 GB PC. Bug reports and pull requests are welcome too: [how](CONTRIBUTING.md).
 Problems with `--low-ram` or the direct path belong here, not in Basalt's issues.
 
 ## Credits
@@ -157,4 +165,4 @@ SSDamn is an independent project. It is not affiliated with or endorsed by Basal
 
 ## License
 
-MIT, as Basalt: [LICENSE](LICENSE). The kernel module `tools/direct/bardma.c` is GPL-2.0.
+MIT, as Basalt: [LICENSE](LICENSE). The kernel module `tools/direct/bardma.c` is GPL-2.0 ([text](tools/direct/COPYING)). The models have licences of their own.
