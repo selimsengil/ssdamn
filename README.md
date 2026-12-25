@@ -106,7 +106,7 @@ here, because more of them fit in RAM.
 tools/low-ram.sh PACK.basalt --max-context 65536
 ```
 
-**On Windows 11** you need no compiler: download the [release](https://github.com/selimsengil/ssdamn/releases/latest) and follow [these steps](docs/low-ram.md#install-it-on-windows). Then `bin\ssdamn serve PACK.basalt --low-ram
+**On Windows 11** you need no compiler: download [version 0.1.0](https://github.com/selimsengil/ssdamn/releases/tag/v0.1.0) and follow [these steps](docs/low-ram.md#install-it-on-windows). Then `bin\ssdamn serve PACK.basalt --low-ram
 --max-context 65536`. To build it yourself: [two commands](docs/low-ram.md#build-it-on-windows).
 
 For DeepSeek the script first sets up the direct path (it asks for `sudo`, and falls back to `--low-ram` alone when the PC cannot do it), then serves an OpenAI- and Anthropic-compatible

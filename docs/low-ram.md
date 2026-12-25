@@ -208,7 +208,7 @@ The speeds, every run and what held Windows back: [Windows benchmarks](benchmark
 No compiler needed. For an RTX 50 series card on Windows 11:
 
 1. Install a current [NVIDIA driver](https://www.nvidia.com/drivers) (R580 or newer) and [uv](https://docs.astral.sh/uv/getting-started/installation/).
-2. Download `ssdamn-...-windows-x64.zip` from the [releases](https://github.com/selimsengil/ssdamn/releases/latest) and extract it.
+2. Download `ssdamn-v0.1.0-windows-x64.zip` from [version 0.1.0](https://github.com/selimsengil/ssdamn/releases/tag/v0.1.0) and extract it. It is the newest archive for Windows; what is newer has to be built.
 3. The engine needs NVIDIA's cuBLAS 13. With the CUDA 13 toolkit installed you have it. Otherwise download
    [libcublas](https://developer.download.nvidia.com/compute/cuda/redist/libcublas/windows-x86_64/libcublas-windows-x86_64-13.11.0.59-archive.zip) and copy `cublas64_13.dll` and
    `cublasLt64_13.dll` from its `bin\x64` folder into SSDamn's `bin` folder.
