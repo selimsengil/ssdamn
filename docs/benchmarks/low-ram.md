@@ -36,6 +36,12 @@ tokens missed the room by a little and the prompt went in chunks of 4,096. The t
 version 0.1.0's commit too, because the change was not committed yet when they ran. A text of 310,890 tokens with five
 hidden codes was read in 95 seconds, all five codes right, with at least 318 MiB of the card free.
 
+With the screen on a second card again, as in the first table, and the 524,288-token context: conversation 46.7, essay 51.2, JSON 68.3 (average 55.4), 2K prompt 693, 16K prompt 2,664
+tok/s ([one run](runs/release/6-deepseek-512k-screen-elsewhere.json)). The size of the context costs next to nothing.
+
+**From a fresh clone**, built and started with the README's commands: the 20 short questions of the [checks](#checks) gave 19 with DeepSeek, the one it misses in Basalt too, and 20 with
+Mistral 5 Nano on 28 GiB of free RAM. Both read the numbers off a picture of a chart and found the three codes in a text of 23,000 tokens.
+
 **Tests** of this code on Linux 7.4: 167 of 167 on the CPU, 112 of 121 on the card. The other 9 skip themselves: they need a second card, another kind of card, or Windows.
 
 ## Every run
